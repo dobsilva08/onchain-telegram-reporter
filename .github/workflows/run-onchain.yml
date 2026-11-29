@@ -2,7 +2,7 @@ name: Crypto On-Chain Reporter
 
 on:
   schedule:
-    - cron: "12 9 * * *" # 06:12 BRT
+    - cron: "7 9 * * *" # 06:07 BRT
   workflow_dispatch:
 
 permissions:
