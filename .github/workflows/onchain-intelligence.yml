@@ -2,7 +2,7 @@ name: BTC On-Chain Intelligence
 
 on:
   schedule:
-    - cron: "25 9 * * *" # 06:25 BRT
+    - cron: "22 9 * * *" # 06:22 BRT — after the main reports
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
+          cache: pip
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Generate and send standalone report
