@@ -39,6 +39,22 @@ jobs:
           KOTE_API_KEY: ${{ secrets.KOTE_API_KEY }}
         run: python run_all.py
 
+      - name: Create delivery receipt
+        if: success()
+        run: |
+          mkdir -p delivery
+          python - <<'PY'
+          import json, os, datetime
+          now=datetime.datetime.now(datetime.timezone.utc)
+          json.dump({"report":"onchain","status":"DELIVERED","timestamp_utc":now.isoformat(),"date_brt":now.astimezone(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat(),"run_id":os.getenv("GITHUB_RUN_ID"),"repository":os.getenv("GITHUB_REPOSITORY")},open("delivery/receipt.json","w"),indent=2)
+          PY
+      - name: Upload delivery receipt
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: delivery-receipt-onchain
+          path: delivery/receipt.json
+          retention-days: 30
       - name: Salvar historico
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
