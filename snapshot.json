@@ -1,61 +1,61 @@
 {
-  "date": "30/11/2026",
-  "time": "22:26 UTC",
+  "date": "02/12/2026",
+  "time": "06:50 UTC",
   "market": {
     "BTC": {
-      "price": 58969,
-      "change_24h": -0.77197,
-      "change_7d": -3.738,
-      "volume_24h": 29317696506,
-      "market_cap": 1186400068503,
+      "price": 59806,
+      "change_24h": -1.01194,
+      "change_7d": 1.1665,
+      "volume_24h": 28186435351,
+      "market_cap": 1203371373300,
       "market_cap_rank": 1,
       "ath": 126080,
-      "ath_change_pct": -53.22904
+      "ath_change_pct": -52.56494
     },
     "ETH": {
-      "price": 1654.99,
-      "change_24h": 0.95494,
-      "change_7d": -4.568,
-      "volume_24h": 11210309704,
-      "market_cap": 202349017248,
+      "price": 1665.42,
+      "change_24h": -1.68794,
+      "change_7d": 0.5723,
+      "volume_24h": 9921143663,
+      "market_cap": 203658025381,
       "market_cap_rank": 2,
       "ath": 4946.05,
-      "ath_change_pct": -66.53921
+      "ath_change_pct": -66.32816
     },
     "SOL": {
-      "price": 71.88,
-      "change_24h": 2.05251,
-      "change_7d": -1.9308,
-      "volume_24h": 2187034936,
-      "market_cap": 42600759881,
+      "price": 72.25,
+      "change_24h": -1.04744,
+      "change_7d": 5.3312,
+      "volume_24h": 2140408655,
+      "market_cap": 42817524279,
       "market_cap_rank": 7,
       "ath": 293.31,
-      "ath_change_pct": -75.49362
+      "ath_change_pct": -75.36756
     }
   },
   "dominance": {
-    "BTC": 57.46,
-    "ETH": 9.8
+    "BTC": 57.69,
+    "ETH": 9.77
   },
   "btc_onchain": {
-    "hashrate_eh": 972.45,
+    "hashrate_eh": 975.78,
     "difficulty": 145088938867954.3,
     "mempool_count": null,
     "mempool_size_mb": null,
-    "fee_fast": 1,
-    "fee_medium": 1,
+    "fee_fast": 4,
+    "fee_medium": 3,
     "fee_slow": 1,
-    "block_height": 978248
+    "block_height": 978439
   },
   "fear_greed": {
-    "value": 19,
+    "value": 12,
     "classification": "Extreme Fear"
   },
   "new_metrics": {
     "valuation_profitability": {
-      "mvrv_zscore": 0.203,
-      "sopr": 0.9939985363324725,
-      "sopr_7d": 0.9896575894371739,
+      "mvrv_zscore": 0.213,
+      "sopr": 0.9867847403356844,
+      "sopr_7d": 0.9886875615105789,
       "mvrv_series": [
         {
           "t": "2010-08-18",
@@ -35744,16 +35744,28 @@
           "usd": 59331.45,
           "mvrvZ": 0.203,
           "mvrvZMa365": 0.689
+        },
+        {
+          "t": "2026-11-30",
+          "usd": 59978.02,
+          "mvrvZ": 0.226,
+          "mvrvZMa365": 0.686
+        },
+        {
+          "t": "2026-12-01",
+          "usd": 59527.99,
+          "mvrvZ": 0.213,
+          "mvrvZMa365": 0.683
         }
       ],
       "source": "Kote Charts",
       "available": true,
-      "mvrv_date": "2026-11-29",
-      "sopr_date": "2026-11-29"
+      "mvrv_date": "2026-12-01",
+      "sopr_date": "2026-12-01"
     },
     "stablecoin_liquidity": {
-      "total_usd": 407743968380.7201,
-      "change_30d_pct": 3.1206584649966285,
+      "total_usd": 407830085199.47015,
+      "change_30d_pct": 3.4193666553965496,
       "source": "DeFiLlama",
       "available": true,
       "date": null
