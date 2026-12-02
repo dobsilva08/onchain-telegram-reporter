@@ -37,12 +37,20 @@ def main():
         raise RuntimeError("Nenhum relatório foi gerado; mercado vazio no snapshot.")
 
     print("\n[STEP 3] Enviando relatórios ao Telegram...")
+    send_errors = []
     for asset_report in reports:
-        result = send(asset_report)
-        if not result.get("ok"):
-            raise RuntimeError(f"Telegram não confirmou envio: {result}")
         asset_line = asset_report.split("\n")[0]
-        print(f"  [OK] {asset_line} enviado")
+        try:
+            result = send(asset_report, report_key=asset_line)
+            if not result.get("ok"):
+                raise RuntimeError("Telegram retornou ok=false")
+            message_id = (result.get("result") or {}).get("message_id")
+            print(f"  [OK] {asset_line} enviado; message_id={message_id}")
+        except Exception as exc:
+            send_errors.append(f"{asset_line}: {exc}")
+            print(f"  [ERRO] {asset_line}: {exc}", file=sys.stderr)
+    if send_errors:
+        raise RuntimeError("Falhas de envio: " + " | ".join(send_errors))
 
     print("\n[STEP 4] Verificando alertas de regime...")
     market = snapshot.get("market", {})
@@ -62,7 +70,7 @@ def main():
         print("\n[STEP 5] Enviando alertas de regime...")
         alert_header = "<b>ALERTA DE MUDANÇA DE REGIME</b>\n\n"
         alert_body = "\n".join(f"• {a}" for a in alerts)
-        result = send(alert_header + alert_body)
+        result = send(alert_header + alert_body, report_key='regime-alert')
         if not result.get("ok"):
             raise RuntimeError(f"Telegram não confirmou alerta: {result}")
         print(f"  [OK] {len(alerts)} alerta(s) enviado(s)")
