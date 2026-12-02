@@ -79,13 +79,6 @@ jobs:
           name: delivery-receipt-btc-intelligence
           path: delivery/receipt.json
           retention-days: 30
-      - name: Upload delivery receipt
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: delivery-receipt-btc-intelligence
-          path: delivery/receipt.json
-          retention-days: 30
       - name: Persist report history
         run: |
           git config user.name 'github-actions[bot]'
