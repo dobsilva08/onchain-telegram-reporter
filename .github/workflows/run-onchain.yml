@@ -86,13 +86,6 @@ jobs:
           name: delivery-receipt-onchain
           path: delivery/receipt.json
           retention-days: 30
-      - name: Upload delivery receipt
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: delivery-receipt-onchain
-          path: delivery/receipt.json
-          retention-days: 30
       - name: Salvar historico
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
