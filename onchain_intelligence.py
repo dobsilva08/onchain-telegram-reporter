@@ -244,8 +244,8 @@ def main():
     print(message)
     vp=data.get('valuation_profitability',{}) or {}
     chart=generate_mvrv_chart(vp.get('mvrv_series'),vp.get('mvrv_zscore'))
-    if chart: send_photo(chart,'📊 <b>BTC — Preço × MVRV Z-Score</b>')
-    send(message)
+    if chart: send_photo(chart,'📊 <b>BTC — Preço × MVRV Z-Score</b>', report_key='mvrv-chart')
+    send(message, report_key='btc-intelligence')
     print("Relatório enviado ao Telegram.")
 
 
