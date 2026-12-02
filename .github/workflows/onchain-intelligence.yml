@@ -32,15 +32,53 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           KOTE_API_KEY: ${{ secrets.KOTE_API_KEY }}
         run: python onchain_intelligence.py
-      - name: Create delivery receipt
-        if: success()
+      - name: Create delivery receipt from Telegram API evidence
+        if: always()
         run: |
           mkdir -p delivery
           python - <<'PY'
-          import json, os, datetime
-          now=datetime.datetime.now(datetime.timezone.utc)
-          json.dump({"report":"btc-intelligence","status":"DELIVERED","timestamp_utc":now.isoformat(),"date_brt":now.astimezone(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat(),"run_id":os.getenv("GITHUB_RUN_ID"),"repository":os.getenv("GITHUB_REPOSITORY")},open("delivery/receipt.json","w"),indent=2)
+          import json, os
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          path = "delivery/telegram-delivery.jsonl"
+          records = []
+          if os.path.exists(path):
+              with open(path, encoding="utf-8") as f:
+                  for line in f:
+                      try:
+                          item = json.loads(line)
+                          if item.get("date_brt") == datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat():
+                              records.append(item)
+                      except Exception:
+                          pass
+          report_records = [x for x in records if x.get('method') == 'sendMessage' and x.get('report_key') == 'btc-intelligence']
+          expected = 1
+          delivered = len(report_records)
+          status = "DELIVERED" if delivered >= expected else ("PARTIAL" if delivered else "FAILED")
+          now = datetime.now(timezone.utc)
+          receipt = {
+              "report": "btc-intelligence",
+              "status": status,
+              "timestamp_utc": now.isoformat(),
+              "date_brt": now.astimezone(ZoneInfo("America/Sao_Paulo")).date().isoformat(),
+              "run_id": os.getenv("GITHUB_RUN_ID"),
+              "repository": os.getenv("GITHUB_REPOSITORY"),
+              "expected_messages": expected,
+              "delivered_messages": delivered,
+              "message_ids": [x.get("message_id") for x in report_records],
+              "delivery_evidence": report_records
+          }
+          with open("delivery/receipt.json", "w", encoding="utf-8") as f:
+              json.dump(receipt, f, ensure_ascii=False, indent=2)
+          print("Delivery receipt:", status, delivered, "/", expected)
           PY
+      - name: Upload delivery receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: delivery-receipt-btc-intelligence
+          path: delivery/receipt.json
+          retention-days: 30
       - name: Upload delivery receipt
         if: success()
         uses: actions/upload-artifact@v4
