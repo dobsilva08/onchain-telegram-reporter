@@ -51,10 +51,11 @@ jobs:
                               records.append(item)
                       except Exception:
                           pass
-          report_records = [x for x in records if x.get('method') == 'sendMessage' and x.get('report_key') == 'btc-intelligence']
+          report_records = [x for x in records if x.get('report_key') in ('btc-intelligence', 'mvrv-chart')]
+          text_records = [x for x in report_records if x.get('method') == 'sendMessage' and x.get('report_key') == 'btc-intelligence']
           expected = 1
-          delivered = len(report_records)
-          status = "DELIVERED" if delivered >= expected else ("PARTIAL" if delivered else "FAILED")
+          delivered = len(text_records)
+          status = "DELIVERED" if delivered >= expected else ("PARTIAL" if report_records else "FAILED")
           now = datetime.now(timezone.utc)
           receipt = {
               "report": "btc-intelligence",
@@ -66,6 +67,7 @@ jobs:
               "expected_messages": expected,
               "delivered_messages": delivered,
               "message_ids": [x.get("message_id") for x in report_records],
+              "delivered_components": len(report_records),
               "delivery_evidence": report_records
           }
           with open("delivery/receipt.json", "w", encoding="utf-8") as f:
