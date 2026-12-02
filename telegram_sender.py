@@ -22,7 +22,7 @@ def _record_delivery(method, result, report_key=None):
     }
     os.makedirs('delivery', exist_ok=True)
     with open('delivery/telegram-delivery.jsonl', 'a', encoding='utf-8') as f:
-        f.write(json.dumps(item, ensure_ascii=False) + '\\n')
+        f.write(json.dumps(item, ensure_ascii=False) + '\n')
 
 
 def send(message: str, parse_mode: str = "HTML", report_key: str = None):
