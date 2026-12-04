@@ -1,6 +1,6 @@
 {
   "date": "04/12/2026",
-  "time": "12:12 UTC",
+  "time": "12:13 UTC",
   "market": {
     "BTC": {
       "price": 51056,
@@ -43,8 +43,8 @@
     "mempool_count": null,
     "mempool_size_mb": null,
     "fee_fast": 7,
-    "fee_medium": 5,
-    "fee_slow": 4,
+    "fee_medium": 6,
+    "fee_slow": 5,
     "block_height": 978744
   },
   "fear_greed": {
