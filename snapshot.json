@@ -1,51 +1,51 @@
 {
   "date": "05/12/2026",
-  "time": "14:57 UTC",
+  "time": "17:54 UTC",
   "market": {
     "BTC": {
-      "price": 42945,
-      "change_24h": -16.76236,
-      "change_7d": -28.4947,
-      "volume_24h": 115226142047,
-      "market_cap": 864114100800,
+      "price": 44430,
+      "change_24h": -11.56602,
+      "change_7d": -27.1467,
+      "volume_24h": 123720195010,
+      "market_cap": 894396419235,
       "market_cap_rank": 1,
       "ath": 126080,
-      "ath_change_pct": -65.93794
+      "ath_change_pct": -64.76012
     },
     "ETH": {
-      "price": 1310.12,
-      "change_24h": -16.60447,
-      "change_7d": -21.2561,
-      "volume_24h": 42763496348,
-      "market_cap": 160251443434,
+      "price": 1360.92,
+      "change_24h": -12.36188,
+      "change_7d": -20.6548,
+      "volume_24h": 47961982213,
+      "market_cap": 166580506712,
       "market_cap_rank": 3,
       "ath": 4946.05,
-      "ath_change_pct": -73.51177
+      "ath_change_pct": -72.48459
     },
     "SOL": {
-      "price": 55.32,
-      "change_24h": -14.94514,
-      "change_7d": -22.0861,
-      "volume_24h": 9901173072,
-      "market_cap": 32814392235,
+      "price": 56.93,
+      "change_24h": -10.87671,
+      "change_7d": -21.2968,
+      "volume_24h": 10684461350,
+      "market_cap": 33767975520,
       "market_cap_rank": 7,
       "ath": 293.31,
-      "ath_change_pct": -81.13785
+      "ath_change_pct": -80.59129
     }
   },
   "dominance": {
-    "BTC": 53.12,
-    "ETH": 9.85
+    "BTC": 53.6,
+    "ETH": 9.95
   },
   "btc_onchain": {
-    "hashrate_eh": 974.01,
+    "hashrate_eh": 971.04,
     "difficulty": 145088938867954.3,
     "mempool_count": null,
     "mempool_size_mb": null,
-    "fee_fast": 5,
-    "fee_medium": 4,
+    "fee_fast": 2,
+    "fee_medium": 1,
     "fee_slow": 1,
-    "block_height": 978896
+    "block_height": 978915
   },
   "fear_greed": {
     "value": 9,
