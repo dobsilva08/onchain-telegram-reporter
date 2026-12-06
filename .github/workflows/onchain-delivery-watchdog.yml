@@ -1,0 +1,158 @@
+name: On-Chain Delivery Watchdog
+
+on:
+  schedule:
+    # Check after both expected reports (06:07 and 06:22 BRT), then retry checks
+    # every 15 minutes through 09:45 BRT.
+    - cron: "0,15,30,45 10-12 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: onchain-delivery-watchdog
+  cancel-in-progress: false
+
+jobs:
+  audit-and-recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Audit scheduled runs, receipts and recover missing deliveries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REPOSITORY: ${{ github.repository }}
+          GH_API: https://api.github.com
+        run: |
+          python - <<'PY'
+          import os, sys, requests
+          from datetime import datetime, timezone, timedelta
+
+          repo = os.environ["REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          api = os.environ["GH_API"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+          brt = timezone(timedelta(hours=-3))
+          today = datetime.now(brt).date().isoformat()
+          targets = [
+              {
+                  "label": "On-Chain principal",
+                  "workflow": "run-onchain.yml",
+                  "receipt": "delivery-receipt-onchain",
+                  "expected": "06:07 BRT",
+              },
+              {
+                  "label": "BTC On-Chain Intelligence",
+                  "workflow": "onchain-intelligence.yml",
+                  "receipt": "delivery-receipt-btc-intelligence",
+                  "expected": "06:22 BRT",
+              },
+          ]
+
+          def get(url, **kwargs):
+              r = requests.get(url, headers=headers, timeout=20, **kwargs)
+              r.raise_for_status()
+              return r.json()
+
+          def post(url, payload):
+              r = requests.post(url, headers=headers, json=payload, timeout=20)
+              if r.status_code not in (204,):
+                  raise RuntimeError(f"GitHub dispatch HTTP {r.status_code}: {r.text[:300]}")
+          
+          def brt_date(run):
+              value = run.get("created_at")
+              if not value:
+                  return None
+              return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(brt).date().isoformat()
+
+          def artifacts_for(run_id):
+              data = get(f"{api}/repos/{repo}/actions/runs/{run_id}/artifacts")
+              return {a.get("name") for a in data.get("artifacts", []) if not a.get("expired")}
+
+          def telegram(message):
+              bot = os.getenv("TELEGRAM_BOT_TOKEN")
+              chat = os.getenv("TELEGRAM_CHAT_ID")
+              if not bot or not chat:
+                  print("Telegram alert skipped: repository Telegram secrets are unavailable.")
+                  return
+              r = requests.post(
+                  f"https://api.telegram.org/bot{bot}/sendMessage",
+                  json={"chat_id": chat, "text": message, "disable_web_page_preview": True},
+                  timeout=20,
+              )
+              r.raise_for_status()
+              if not r.json().get("ok"):
+                  raise RuntimeError("Telegram did not confirm watchdog alert")
+
+          runs_url = f"{api}/repos/{repo}/actions/runs"
+          runs = get(runs_url, params={"per_page": 100}).get("workflow_runs", [])
+          alerts = []
+
+          for item in targets:
+              wf = get(f"{api}/repos/{repo}/actions/workflows/{item['workflow']}")
+              workflow_id = wf["id"]
+              todays = [r for r in runs if r.get("workflow_id") == workflow_id and brt_date(r) == today]
+              scheduled = sorted(
+                  [r for r in todays if r.get("event") == "schedule"],
+                  key=lambda r: r.get("created_at", ""),
+                  reverse=True,
+              )
+              manual = sorted(
+                  [r for r in todays if r.get("event") == "workflow_dispatch"],
+                  key=lambda r: r.get("created_at", ""),
+                  reverse=True,
+              )
+
+              latest_schedule = scheduled[0] if scheduled else None
+              if latest_schedule and latest_schedule.get("status") in ("queued", "in_progress"):
+                  print(f"{item['label']}: scheduled run still {latest_schedule['status']}; no fallback to avoid duplicate delivery.")
+                  continue
+
+              scheduled_ok = False
+              if latest_schedule and latest_schedule.get("conclusion") == "success":
+                  scheduled_ok = item["receipt"] in artifacts_for(latest_schedule["id"])
+
+              if scheduled_ok:
+                  print(f"{item['label']}: scheduled run succeeded and receipt artifact is present.")
+                  continue
+
+              reason = "scheduled run missing"
+              if latest_schedule:
+                  reason = f"scheduled run conclusion={latest_schedule.get('conclusion') or latest_schedule.get('status')}"
+                  if latest_schedule.get("conclusion") == "success":
+                      reason += "; delivery receipt artifact missing"
+
+              # One automatic fallback per workflow per BRT day. Never create duplicate dispatches.
+              if manual:
+                  latest_manual = manual[0]
+                  if latest_manual.get("status") in ("queued", "in_progress"):
+                      print(f"{item['label']}: fallback already running; no duplicate dispatch.")
+                      continue
+                  if latest_manual.get("conclusion") == "success" and item["receipt"] in artifacts_for(latest_manual["id"]):
+                      print(f"{item['label']}: fallback completed with delivery receipt.")
+                      alerts.append(f"⚠️ {item['label']}: {reason}. A contingência automática concluiu com comprovante: {latest_manual.get('html_url')}")
+                  else:
+                      alerts.append(f"🚨 {item['label']}: {reason}. A contingência já foi executada, mas não há confirmação de entrega. Execução: {latest_manual.get('html_url')}")
+                  continue
+
+              print(f"{item['label']}: {reason}; dispatching one automatic fallback.")
+              post(f"{api}/repos/{repo}/actions/workflows/{item['workflow']}/dispatches", {"ref": "main"})
+              alerts.append(
+                  f"🚨 {item['label']}: {reason} após o horário esperado ({item['expected']}). "
+                  f"Disparei uma única contingência automática via workflow_dispatch. "
+                  f"Acompanhe: https://github.com/{repo}/actions/workflows/{item['workflow']}"
+              )
+
+          if alerts:
+              telegram("ON-CHAIN DELIVERY WATCHDOG — " + today + " (BRT)\n\n" + "\n\n".join(alerts))
+          else:
+              print("No actionable delivery anomaly detected.")
+          PY
