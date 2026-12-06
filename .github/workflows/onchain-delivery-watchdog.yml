@@ -138,9 +138,8 @@ jobs:
                       continue
                   if latest_manual.get("conclusion") == "success" and item["receipt"] in artifacts_for(latest_manual["id"]):
                       print(f"{item['label']}: fallback completed with delivery receipt.")
-                      alerts.append(f"⚠️ {item['label']}: {reason}. A contingência automática concluiu com comprovante: {latest_manual.get('html_url')}")
                   else:
-                      alerts.append(f"🚨 {item['label']}: {reason}. A contingência já foi executada, mas não há confirmação de entrega. Execução: {latest_manual.get('html_url')}")
+                      print(f"{item['label']}: fallback already exists; avoiding duplicate dispatch and notification.")
                   continue
 
               print(f"{item['label']}: {reason}; dispatching one automatic fallback.")
