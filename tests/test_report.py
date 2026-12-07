@@ -178,6 +178,27 @@ class ReportFormattingTests(unittest.TestCase):
         self.assertIn("TPS Solana: <code>N/D</code>", report)
         self.assertIn("Fee prioritária mediana Solana: <code>N/D µ-lamports/CU</code>", report)
 
+    def test_eth_report_shows_rpc_validation_source_and_collection_time(self):
+        self.snapshot["network_metrics"] = {
+            "ETH": {
+                "gas_price_gwei": 18.5,
+                "simple_transfer_fee_usd": 0.77,
+                "source": "Ethereum JSON-RPC (eth_gasPrice)",
+                "observed_at": "2026-12-07T23:00:00+00:00",
+            }
+        }
+        self.snapshot["network_validation"] = {
+            "ETH": {
+                "status": "OK",
+                "source": "Ethereum JSON-RPC (eth_gasPrice)",
+                "observed_at": "2026-12-07T23:00:00+00:00",
+            }
+        }
+        report = build_asset_report("ETH", self.market, self.snapshot)
+        self.assertIn("Validação da coleta RPC: <code>OK</code>", report)
+        self.assertIn("Ethereum JSON-RPC (eth_gasPrice)", report)
+        self.assertIn("2026-12-07T23:00:00+00:00", report)
+
     def test_missing_dominance_is_rendered_as_nd_without_percent(self):
         self.snapshot["dominance"]["SOL"] = None
         report = build_asset_report("SOL", self.market, self.snapshot)
