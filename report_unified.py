@@ -39,9 +39,10 @@ def fmt_dominance(value):
     return "N/D" if value is None else f"{value:.2f}%"
 
 
-def _network_context_lines(symbol, btc_onchain, network_metrics):
+def _network_context_lines(symbol, btc_onchain, network_metrics, network_validation=None):
     """Renderiza somente métricas pertencentes à blockchain do ativo."""
     network = network_metrics.get(symbol, {}) if isinstance(network_metrics, dict) else {}
+    validation = network_validation.get(symbol, {}) if isinstance(network_validation, dict) else {}
 
     if symbol == "BTC":
         lines = [
@@ -68,8 +69,11 @@ def _network_context_lines(symbol, btc_onchain, network_metrics):
         f"• Sentimento global (Fear & Greed): <code>{fng if fng is not None else 'N/D'}/100</code>"
     )
     if symbol in ("ETH", "SOL"):
+        status = validation.get("status", "N/D")
+        lines.append(f"• Validação da coleta RPC: <code>{status}</code>")
+        lines.append(f"• Fonte dos dados: <code>{validation.get('source') or network.get('source') or 'N/D'}</code>")
         lines.append(
-            f"• Atualização das métricas de rede: <code>{network.get('observed_at') or 'N/D'}</code>"
+            f"• Horário da coleta (UTC): <code>{validation.get('observed_at') or network.get('observed_at') or 'N/D'}</code>"
         )
     return lines
 
@@ -173,7 +177,10 @@ def build_asset_report(symbol, data, snapshot):
         f"• Dominância: <code>{fmt_dominance(dominance.get(symbol))}</code>",
         f"• Ranking: <code>#{data.get('market_cap_rank', 'N/D')}</code>", "",
         "━━━━━━━━━━━━━━", "⚙️ <b>Contexto da Rede</b>", "",
-        *_network_context_lines(symbol, btc_onchain, {**network_metrics, "fear_greed": fear_value}),
+        *_network_context_lines(
+            symbol, btc_onchain, {**network_metrics, "fear_greed": fear_value},
+            snapshot.get("network_validation", {})
+        ),
         f"• Classificação do sentimento global: <code>{fear_class}</code>", "",
         "━━━━━━━━━━━━━━", "📊 <b>Interpretação Executiva</b>", "",
         f"• Score de Mercado: <code>{score}/100</code>",
