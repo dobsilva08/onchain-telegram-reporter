@@ -280,13 +280,17 @@ def fetch_stablecoin_liquidity():
         latest_date = _timestamp_date(latest.get("date"))
         latest_val = _aggregate_circulating(latest.get("totalCirculating"))
         latest_day = datetime.strptime(latest_date, "%Y-%m-%d").date()
+        if (datetime.now(timezone.utc).date() - latest_day).days > 7:
+            print(f"[ONCHAIN] Stablecoin data stale: latest observation {latest_date}")
+            return result
         target = latest_day - timedelta(days=30)
         prior = min(valid[:-1], key=lambda row: abs(
             (datetime.strptime(_timestamp_date(row.get("date")), "%Y-%m-%d").date() - target).days
         ))
+        prior_day = datetime.strptime(_timestamp_date(prior.get("date")), "%Y-%m-%d").date()
         prior_val = _aggregate_circulating(prior.get("totalCirculating"))
         result["total_usd"] = latest_val
-        if prior_val:
+        if prior_val and abs((prior_day - target).days) <= 3:
             result["change_30d_pct"] = (latest_val / prior_val - 1) * 100
         result["date"] = latest_date
         result["available"] = True
