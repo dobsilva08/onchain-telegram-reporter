@@ -16,14 +16,22 @@ class NetworkCollectorTests(unittest.TestCase):
 
     @patch("collector_unified._rpc_post")
     def test_sol_tps_uses_weighted_recent_performance_samples(self, mock_rpc):
-        mock_rpc.return_value = [
-            {"numTransactions": 600, "samplePeriodSecs": 60},
-            {"numTransactions": 900, "samplePeriodSecs": 60},
+        mock_rpc.side_effect = [
+            [
+                {"numTransactions": 600, "samplePeriodSecs": 60},
+                {"numTransactions": 900, "samplePeriodSecs": 60},
+            ],
+            [
+                {"prioritizationFee": 0},
+                {"prioritizationFee": 100},
+                {"prioritizationFee": 200},
+            ],
         ]
         result = fetch_sol_network_metrics()
         self.assertEqual(result["tps"], 12.5)
         self.assertIsNone(result["transactions_24h"])
         self.assertIsNone(result["avg_fee_sol"])
+        self.assertEqual(result["priority_fee_micro_lamports_per_cu"], 100)
 
 
 class DominanceCollectorTests(unittest.TestCase):
@@ -119,7 +127,7 @@ class ReportFormattingTests(unittest.TestCase):
         self.assertNotIn("Hashrate BTC", report)
         self.assertNotIn("sat/vB", report)
         self.assertIn("TPS Solana: <code>N/D</code>", report)
-        self.assertIn("Fee média Solana: <code>N/D (fonte ainda não integrada)</code>", report)
+        self.assertIn("Fee prioritária mediana Solana: <code>N/D µ-lamports/CU</code>", report)
 
     def test_missing_dominance_is_rendered_as_nd_without_percent(self):
         self.snapshot["dominance"]["SOL"] = None
