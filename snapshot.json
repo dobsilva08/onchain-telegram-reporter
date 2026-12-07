@@ -1,51 +1,52 @@
 {
   "date": "07/12/2026",
-  "time": "22:12 UTC",
+  "time": "22:46 UTC",
   "market": {
     "BTC": {
-      "price": 47728,
-      "change_24h": 2.92226,
+      "price": 47890,
+      "change_24h": 4.61975,
       "change_7d": -18.1387,
-      "volume_24h": 48746790099,
-      "market_cap": 960290825727,
+      "volume_24h": 48695240907,
+      "market_cap": 963418714293,
       "market_cap_rank": 1,
       "ath": 126080,
-      "ath_change_pct": -62.14474
+      "ath_change_pct": -62.01652
     },
     "ETH": {
-      "price": 1453.52,
-      "change_24h": 0.96309,
+      "price": 1457.33,
+      "change_24h": 2.05639,
       "change_7d": -10.9609,
-      "volume_24h": 14433674687,
-      "market_cap": 177758796849,
+      "volume_24h": 14416885146,
+      "market_cap": 178155682717,
       "market_cap_rank": 2,
       "ath": 4946.05,
-      "ath_change_pct": -70.61252
+      "ath_change_pct": -70.53541
     },
     "SOL": {
-      "price": 59.37,
-      "change_24h": -3.37549,
+      "price": 59.43,
+      "change_24h": -1.89411,
       "change_7d": -16.0334,
-      "volume_24h": 3976042732,
-      "market_cap": 35250813658,
+      "volume_24h": 3933740219,
+      "market_cap": 35279893583,
       "market_cap_rank": 7,
       "ath": 293.31,
-      "ath_change_pct": -79.7598
+      "ath_change_pct": -79.73818
     }
   },
   "dominance": {
-    "BTC": 54.44,
-    "ETH": 10.07
+    "BTC": 54.52,
+    "ETH": 10.09,
+    "SOL": 2.0
   },
   "btc_onchain": {
-    "hashrate_eh": 984.84,
+    "hashrate_eh": 984.21,
     "difficulty": 145088938867954.3,
     "mempool_count": null,
     "mempool_size_mb": null,
-    "fee_fast": 4,
+    "fee_fast": 1,
     "fee_medium": 1,
     "fee_slow": 1,
-    "block_height": 979202
+    "block_height": 979207
   },
   "fear_greed": {
     "value": 6,
@@ -53,10 +54,10 @@
   },
   "new_metrics": {
     "exchange_flows": {
-      "inflow_btc": 85164.91645268002,
-      "outflow_btc": 86050.40963953,
-      "netflow_btc": -885.4931868499843,
-      "inflow_ma7_btc": 83840.21907591427,
+      "inflow_btc": 87179.37851617002,
+      "outflow_btc": 87636.79399486,
+      "netflow_btc": -457.4154786899744,
+      "inflow_ma7_btc": 84127.99937069856,
       "reserve_btc": 2944740.0,
       "reserve_change_7d_btc": -345205.0,
       "observed_at": "2026-12-07",
@@ -65,30 +66,30 @@
       "partial": true
     },
     "whale_activity": {
-      "tx_count_100_btc": 1955.0,
-      "tx_volume_100_btc": 503096.95958339,
-      "exchange_deposit_100_btc": 69696.98906148999,
-      "exchange_whale_ratio": 0.248369173511,
-      "top10_inflow_btc": 21424.26648988603,
-      "total_inflow_btc": 86259.76479712692,
+      "tx_count_100_btc": 1949.0,
+      "tx_volume_100_btc": 503278.35342408996,
+      "exchange_deposit_100_btc": 71534.39232546,
+      "exchange_whale_ratio": 0.240936892937,
+      "top10_inflow_btc": 21238.85154074362,
+      "total_inflow_btc": 88151.0975004862,
       "observed_at": "2026-12-07",
       "source": "Kote Charts",
       "deposit_observed_at": "2026-12-07",
       "ratio_observed_at": "2026-12-07"
     },
     "miner_activity": {
-      "inflow_btc": 359.94570049999993,
-      "outflow_btc": 4298.78513525,
-      "netflow_btc": -3938.8394347500002,
-      "reserve_btc": 1750476.28146294,
+      "inflow_btc": 357.82857903999997,
+      "outflow_btc": 4098.877536780001,
+      "netflow_btc": -3741.048957740001,
+      "reserve_btc": 1750485.43891598,
       "observed_at": "2026-12-07",
       "source": "Kote Charts",
       "partial": true
     },
     "valuation_profitability": {
       "mvrv_zscore": -0.179,
-      "sopr": 0.9681850191450456,
-      "sopr_7d": 0.9660324825156137,
+      "sopr": 0.9678868416140544,
+      "sopr_7d": 0.9659898857254721,
       "mvrv_date": "2026-12-06",
       "sopr_date": "2026-12-07",
       "source": "Kote Charts",
