@@ -1,51 +1,51 @@
 {
   "date": "07/12/2026",
-  "time": "16:36 UTC",
+  "time": "21:11 UTC",
   "market": {
     "BTC": {
-      "price": 47450,
-      "change_24h": 1.23947,
-      "change_7d": -19.2066,
-      "volume_24h": 47928856913,
-      "market_cap": 955046154400,
+      "price": 47667,
+      "change_24h": 2.41023,
+      "change_7d": -17.9739,
+      "volume_24h": 48523355830,
+      "market_cap": 959055123518,
       "market_cap_rank": 1,
       "ath": 126080,
-      "ath_change_pct": -62.36478
+      "ath_change_pct": -62.19307
     },
     "ETH": {
-      "price": 1456.28,
-      "change_24h": 0.01588,
-      "change_7d": -9.9891,
-      "volume_24h": 15573838120,
-      "market_cap": 178087812936,
+      "price": 1454.16,
+      "change_24h": 0.69654,
+      "change_7d": -10.2444,
+      "volume_24h": 14592233577,
+      "market_cap": 177818257480,
       "market_cap_rank": 2,
       "ath": 4946.05,
-      "ath_change_pct": -70.55662
+      "ath_change_pct": -70.59948
     },
     "SOL": {
-      "price": 60.29,
-      "change_24h": -4.10987,
-      "change_7d": -13.1369,
-      "volume_24h": 3974457337,
-      "market_cap": 35801953469,
+      "price": 59.61,
+      "change_24h": -3.76562,
+      "change_7d": -15.2455,
+      "volume_24h": 3822683981,
+      "market_cap": 35396242762,
       "market_cap_rank": 7,
       "ath": 293.31,
-      "ath_change_pct": -79.44355
+      "ath_change_pct": -79.6774
     }
   },
   "dominance": {
-    "BTC": 54.39,
-    "ETH": 10.14
+    "BTC": 54.41,
+    "ETH": 10.11
   },
   "btc_onchain": {
-    "hashrate_eh": 983.81,
+    "hashrate_eh": 985.27,
     "difficulty": 145088938867954.3,
     "mempool_count": null,
     "mempool_size_mb": null,
-    "fee_fast": 10,
-    "fee_medium": 8,
-    "fee_slow": 6,
-    "block_height": 979170
+    "fee_fast": 1,
+    "fee_medium": 1,
+    "fee_slow": 1,
+    "block_height": 979198
   },
   "fear_greed": {
     "value": 6,
@@ -35800,8 +35800,8 @@
       "sopr_date": "2026-12-06"
     },
     "stablecoin_liquidity": {
-      "total_usd": 406515660485.30005,
-      "change_30d_pct": 2.3667369135832894,
+      "total_usd": 406518580087.56006,
+      "change_30d_pct": 2.5747324322592746,
       "source": "DeFiLlama",
       "available": true,
       "date": null
