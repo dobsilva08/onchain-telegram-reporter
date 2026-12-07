@@ -11,7 +11,7 @@ class NetworkCollectorTests(unittest.TestCase):
         mock_rpc.return_value = hex(20_000_000_000)
         result = fetch_eth_network_metrics(2000)
         self.assertEqual(result["gas_price_gwei"], 20.0)
-        self.assertEqual(result["simple_transfer_fee_usd"], 0.00084)
+        self.assertEqual(result["simple_transfer_fee_usd"], 0.84)
         self.assertIsNone(result["burn_rate_eth"])
 
     @patch("collector_unified._rpc_post")
@@ -119,7 +119,7 @@ class ReportFormattingTests(unittest.TestCase):
         self.assertNotIn("Hashrate BTC", report)
         self.assertNotIn("sat/vB", report)
         self.assertIn("TPS Solana: <code>N/D</code>", report)
-        self.assertIn("Fee média Solana: <code>N/D SOL</code>", report)
+        self.assertIn("Fee média Solana: <code>N/D (fonte ainda não integrada)</code>", report)
 
     def test_missing_dominance_is_rendered_as_nd_without_percent(self):
         self.snapshot["dominance"]["SOL"] = None
