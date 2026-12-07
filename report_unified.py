@@ -24,15 +24,15 @@ def fmt_pct(value):
 
 
 def fmt_btc(value):
-    if value is None:
-        return "N/D"
-    return f"{value:,.2f} BTC"
+    return "N/D" if value is None else f"{value:,.2f} BTC"
+
+
+def fmt_num(value, decimals=2):
+    return "N/D" if value is None else f"{value:.{decimals}f}"
 
 
 def fmt_ratio(value):
-    if value is None:
-        return "N/D"
-    return f"{value:.3f} ({value * 100:.1f}%)"
+    return "N/D" if value is None else f"{value:.3f} ({value * 100:.1f}%)"
 
 
 def score_market(change_24h, fear_greed):
@@ -52,27 +52,14 @@ def classify_score(score):
     return "🔴 Fraco"
 
 
-def build_asset_report(symbol, data, snapshot):
-    fng = snapshot.get("fear_greed", {})
-    btc_onchain = snapshot.get("btc_onchain", {})
-    dominance = snapshot.get("dominance", {})
-    fear_value = fng.get("value")
-    fear_class = fng.get("classification", "N/D")
-    metrics = snapshot.get("new_metrics", {})
+def _btc_onchain_sections(metrics):
     exchanges = metrics.get("exchange_flows", {})
     whale = metrics.get("whale_activity", {})
     miners = metrics.get("miner_activity", {})
-    score = score_market(data.get("change_24h"), fear_value)
-    score_label = classify_score(score)
-    bias = "🟢 Altista" if score >= 70 else "🟡 Neutro" if score >= 50 else "🔴 Baixista"
+    vp = metrics.get("valuation_profitability", {})
+    liq = metrics.get("stablecoin_liquidity", {})
 
-    lines = [
-        f"🟠 <b>RELATÓRIO ON-CHAIN {symbol}</b>",
-        f"📅 {snapshot['date']} — Diário", "",
-        "━━━━━━━━━━━━━━", "📊 <b>Atividade de Mercado</b>", "",
-        f"• Volume negociado 24h: <code>{fmt_money(data.get('volume_24h'))}</code>",
-        f"• Variação de preço 24h: <code>{fmt_pct(data.get('change_24h'))}</code>",
-        f"• Variação de preço 7d: <code>{fmt_pct(data.get('change_7d'))}</code>", "",
+    return [
         "━━━━━━━━━━━━━━", "🏦 <b>Fluxos de Exchanges — on-chain</b>", "",
         f"• Exchange Inflow 24h: <code>{fmt_btc(exchanges.get('inflow_btc'))}</code>",
         f"• Exchange Outflow 24h: <code>{fmt_btc(exchanges.get('outflow_btc'))}</code>",
@@ -84,7 +71,7 @@ def build_asset_report(symbol, data, snapshot):
         f"• Data das reservas: <code>{exchanges.get('reserve_observed_at') or 'N/D'}</code>", "",
         "Netflow positivo representa entrada líquida em exchanges; negativo representa saída líquida. Dados baseados em carteiras identificadas.", "",
         "━━━━━━━━━━━━━━", "🐋 <b>Whale Activity</b>", "",
-        f"• Transações ≥100 BTC: <code>{whale.get('tx_count_100_btc') if whale.get('tx_count_100_btc') is not None else 'N/D'}</code>",
+        f"• Transações ≥100 BTC: <code>{fmt_num(whale.get('tx_count_100_btc'), 0)}</code>",
         f"• Volume total em transações ≥100 BTC: <code>{fmt_btc(whale.get('tx_volume_100_btc'))}</code>",
         f"• Depósitos ≥100 BTC em exchanges: <code>{fmt_btc(whale.get('exchange_deposit_100_btc'))}</code>",
         f"• Data das transações: <code>{whale.get('observed_at') or 'N/D'}</code>", "",
@@ -102,6 +89,45 @@ def build_asset_report(symbol, data, snapshot):
         f"• Miner Reserves: <code>{fmt_btc(miners.get('reserve_btc'))}</code>",
         f"• Data: <code>{miners.get('observed_at') or 'N/D'}</code>", "",
         "Fluxos representam movimentações em carteiras identificadas como mineradoras/pools, não vendas confirmadas.", "",
+        "━━━━━━━━━━━━━━", "🧭 <b>Valuation & Realização (BTC)</b>", "",
+        f"• MVRV Z-Score: <code>{fmt_num(vp.get('mvrv_zscore'), 3)}</code>",
+        f"• SOPR diário: <code>{fmt_num(vp.get('sopr'), 4)}</code>",
+        f"• SOPR média 7d: <code>{fmt_num(vp.get('sopr_7d'), 4)}</code>",
+        f"• Data MVRV: <code>{vp.get('mvrv_date') or 'N/D'}</code>",
+        f"• Data SOPR: <code>{vp.get('sopr_date') or 'N/D'}</code>",
+        "• Fonte: Kote Charts — <a href='https://kotecharts.com/docs'>metodologia e API</a>.", "",
+        "━━━━━━━━━━━━━━", "💧 <b>Liquidez em Stablecoins</b>", "",
+        f"• Oferta agregada: <code>{fmt_money(liq.get('total_usd'))}</code>",
+        f"• Variação 30d: <code>{fmt_pct(liq.get('change_30d_pct'))}</code>",
+        f"• Data da série: <code>{liq.get('date') or 'N/D'}</code>",
+        "• Fonte: DeFiLlama (API pública)",
+        "• Liquidez em stablecoins não implica fluxo direto para BTC.",
+    ]
+
+
+def build_asset_report(symbol, data, snapshot):
+    fng = snapshot.get("fear_greed", {})
+    btc_onchain = snapshot.get("btc_onchain", {})
+    dominance = snapshot.get("dominance", {})
+    fear_value = fng.get("value")
+    fear_class = fng.get("classification", "N/D")
+    score = score_market(data.get("change_24h"), fear_value)
+    score_label = classify_score(score)
+    bias = "🟢 Altista" if score >= 70 else "🟡 Neutro" if score >= 50 else "🔴 Baixista"
+
+    lines = [
+        f"🟠 <b>RELATÓRIO ON-CHAIN {symbol}</b>",
+        f"📅 {snapshot['date']} — Diário", "",
+        "━━━━━━━━━━━━━━", "📊 <b>Atividade de Mercado</b>", "",
+        f"• Volume negociado 24h: <code>{fmt_money(data.get('volume_24h'))}</code>",
+        f"• Variação de preço 24h: <code>{fmt_pct(data.get('change_24h'))}</code>",
+        f"• Variação de preço 7d: <code>{fmt_pct(data.get('change_7d'))}</code>", "",
+    ]
+
+    if symbol == "BTC":
+        lines.extend(_btc_onchain_sections(snapshot.get("new_metrics", {})))
+    
+    lines.extend([
         "━━━━━━━━━━━━━━", "🏦 <b>Capitalização e Dominância</b>", "",
         f"• Market Cap: <code>{fmt_money(data.get('market_cap'))}</code>",
         f"• Dominância: <code>{dominance.get(symbol, 'N/D')}%</code>",
@@ -115,39 +141,19 @@ def build_asset_report(symbol, data, snapshot):
         f"• Viés de Mercado: {bias}", f"• Classificação: {score_label}",
         "• Score combina variação de preço e Fear & Greed; não é um score on-chain puro.", "",
         "━━━━━━━━━━━━━━", "⚠️ <i>Relatório automatizado via GitHub Actions</i>",
-    ]
-    if symbol == "BTC":
-        vp = metrics.get("valuation_profitability", {})
-        liq = metrics.get("stablecoin_liquidity", {})
-        lines.extend([
-            "", "━━━━━━━━━━━━━━", "🧭 <b>Valuation & Realização (BTC)</b>", "",
-            f"• MVRV Z-Score: <code>{vp.get('mvrv_zscore'):.3f if vp.get('mvrv_zscore') is not None else 'N/D'}</code>",
-            f"• SOPR diário: <code>{vp.get('sopr'):.4f if vp.get('sopr') is not None else 'N/D'}</code>",
-            f"• SOPR média 7d: <code>{vp.get('sopr_7d'):.4f if vp.get('sopr_7d') is not None else 'N/D'}</code>",
-            f"• Data MVRV/SOPR: <code>{vp.get('mvrv_date') or vp.get('sopr_date') or 'N/D'}</code>",
-            f"• Fonte: Kote Charts — <a href='https://kotecharts.com/docs'>metodologia e API</a>.",
-            "━━━━━━━━━━━━━━", "💧 <b>Liquidez em Stablecoins</b>", "",
-            f"• Oferta agregada: <code>{fmt_money(liq.get('total_usd'))}</code>",
-            f"• Variação 30d: <code>{fmt_pct(liq.get('change_30d_pct'))}</code>",
-            f"• Data da série: <code>{liq.get('date', 'N/D')}</code>",
-            "• Fonte: DeFiLlama (API pública)",
-            "• Liquidez em stablecoins não implica fluxo direto para BTC.",
-            "• Dados on-chain contextualizam; não são sinais automáticos.",
-        ])
+        "Data: Kote Charts — kotecharts.com (uso não comercial com atribuição).",
+    ])
     return "\n".join(lines)
 
 
 def generate_all_reports(snapshot=None):
-    # Permite reutilizar o snapshot do orquestrador e evita nova coleta.
     if snapshot is None:
         snapshot = collect_all()
     market = snapshot.get("market", {})
-    reports = [build_asset_report(symbol, data, snapshot) for symbol, data in market.items()]
-    return reports
+    return [build_asset_report(symbol, data, snapshot) for symbol, data in market.items()]
 
 
 if __name__ == "__main__":
-    reports = generate_all_reports()
-    for report in reports:
+    for report in generate_all_reports():
         print(report)
         print("\n" + "=" * 80 + "\n")
