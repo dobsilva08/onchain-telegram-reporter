@@ -23,6 +23,18 @@ def fmt_pct(value):
     return f"{value:.2f}% {arrow}"
 
 
+def fmt_btc(value):
+    if value is None:
+        return "N/D"
+    return f"{value:,.2f} BTC"
+
+
+def fmt_ratio(value):
+    if value is None:
+        return "N/D"
+    return f"{value:.3f} ({value * 100:.1f}%)"
+
+
 def score_market(change_24h, fear_greed):
     score = 50
     if change_24h is not None:
@@ -40,26 +52,16 @@ def classify_score(score):
     return "🔴 Fraco"
 
 
-def estimate_whale_activity(volume_24h):
-    # Trading volume is not a valid proxy for whale transactions, exchange deposits,
-    # miner flows or Exchange Whale Ratio. Keep unavailable until real on-chain
-    # address/entity data is integrated.
-    return {
-        "large_txs": "N/D",
-        "exchange_deposits": "N/D",
-        "miner_flow": "N/D",
-        "whale_ratio": "N/D",
-        "pressure": "N/D",
-    }
-
-
 def build_asset_report(symbol, data, snapshot):
     fng = snapshot.get("fear_greed", {})
     btc_onchain = snapshot.get("btc_onchain", {})
     dominance = snapshot.get("dominance", {})
     fear_value = fng.get("value")
     fear_class = fng.get("classification", "N/D")
-    whale = estimate_whale_activity(data.get("volume_24h"))
+    metrics = snapshot.get("new_metrics", {})
+    exchanges = metrics.get("exchange_flows", {})
+    whale = metrics.get("whale_activity", {})
+    miners = metrics.get("miner_activity", {})
     score = score_market(data.get("change_24h"), fear_value)
     score_label = classify_score(score)
     bias = "🟢 Altista" if score >= 70 else "🟡 Neutro" if score >= 50 else "🔴 Baixista"
@@ -67,26 +69,43 @@ def build_asset_report(symbol, data, snapshot):
     lines = [
         f"🟠 <b>RELATÓRIO ON-CHAIN {symbol}</b>",
         f"📅 {snapshot['date']} — Diário", "",
-        "━━━━━━━━━━━━━━", "📊 <b>Atividade de Mercado (não é Exchange Inflow)</b>", "",
-        f"• Volume 24h: <code>{fmt_money(data.get('volume_24h'))}</code>",
-        f"• Variação 24h: <code>{fmt_pct(data.get('change_24h'))}</code>", "",
-        "Volume e variação de mercado não identificam depósitos em exchanges; inflow real indisponível.", "",
-        "━━━━━━━━━━━━━━", "📉 <b>Variação de Mercado (não é Exchange Netflow)</b>", "",
-        f"• Variação 7d: <code>{fmt_pct(data.get('change_7d'))}</code>", "",
-        "Variação de preço não mede entradas e saídas líquidas de BTC em exchanges.", "",
-        "━━━━━━━━━━━━━━", "🏦 <b>Capitalização e Dominância (não são reservas)</b>", "",
+        "━━━━━━━━━━━━━━", "📊 <b>Atividade de Mercado</b>", "",
+        f"• Volume negociado 24h: <code>{fmt_money(data.get('volume_24h'))}</code>",
+        f"• Variação de preço 24h: <code>{fmt_pct(data.get('change_24h'))}</code>",
+        f"• Variação de preço 7d: <code>{fmt_pct(data.get('change_7d'))}</code>", "",
+        "━━━━━━━━━━━━━━", "🏦 <b>Fluxos de Exchanges — on-chain</b>", "",
+        f"• Exchange Inflow 24h: <code>{fmt_btc(exchanges.get('inflow_btc'))}</code>",
+        f"• Exchange Outflow 24h: <code>{fmt_btc(exchanges.get('outflow_btc'))}</code>",
+        f"• Exchange Netflow 24h: <code>{fmt_btc(exchanges.get('netflow_btc'))}</code>",
+        f"• Inflow média 7d: <code>{fmt_btc(exchanges.get('inflow_ma7_btc'))}</code>",
+        f"• Exchange Reserves: <code>{fmt_btc(exchanges.get('reserve_btc'))}</code>",
+        f"• Variação das reservas 7d: <code>{fmt_btc(exchanges.get('reserve_change_7d_btc'))}</code>",
+        f"• Data do fluxo: <code>{exchanges.get('observed_at') or 'N/D'}</code>",
+        f"• Data das reservas: <code>{exchanges.get('reserve_observed_at') or 'N/D'}</code>", "",
+        "Netflow positivo representa entrada líquida em exchanges; negativo representa saída líquida. Dados baseados em carteiras identificadas.", "",
+        "━━━━━━━━━━━━━━", "🐋 <b>Whale Activity</b>", "",
+        f"• Transações ≥100 BTC: <code>{whale.get('tx_count_100_btc') if whale.get('tx_count_100_btc') is not None else 'N/D'}</code>",
+        f"• Volume total em transações ≥100 BTC: <code>{fmt_btc(whale.get('tx_volume_100_btc'))}</code>",
+        f"• Depósitos ≥100 BTC em exchanges: <code>{fmt_btc(whale.get('exchange_deposit_100_btc'))}</code>",
+        f"• Data das transações: <code>{whale.get('observed_at') or 'N/D'}</code>", "",
+        "Transferências grandes não comprovam venda: podem incluir custódia, reorganização de carteiras ou transferências entre entidades.", "",
+        "━━━━━━━━━━━━━━", "📉 <b>Exchange Whale Ratio</b>", "",
+        f"• Exchange Whale Ratio: <code>{fmt_ratio(whale.get('exchange_whale_ratio'))}</code>",
+        f"• Inflow das 10 maiores entradas: <code>{fmt_btc(whale.get('top10_inflow_btc'))}</code>",
+        f"• Inflow total: <code>{fmt_btc(whale.get('total_inflow_btc'))}</code>",
+        f"• Data: <code>{whale.get('ratio_observed_at') or 'N/D'}</code>", "",
+        "Mede a concentração das entradas nas 10 maiores transações; não confirma intenção de venda.", "",
+        "━━━━━━━━━━━━━━", "⛏️ <b>Miner Flow</b>", "",
+        f"• Miner Inflow: <code>{fmt_btc(miners.get('inflow_btc'))}</code>",
+        f"• Miner Outflow: <code>{fmt_btc(miners.get('outflow_btc'))}</code>",
+        f"• Miner Netflow: <code>{fmt_btc(miners.get('netflow_btc'))}</code>",
+        f"• Miner Reserves: <code>{fmt_btc(miners.get('reserve_btc'))}</code>",
+        f"• Data: <code>{miners.get('observed_at') or 'N/D'}</code>", "",
+        "Fluxos representam movimentações em carteiras identificadas como mineradoras/pools, não vendas confirmadas.", "",
+        "━━━━━━━━━━━━━━", "🏦 <b>Capitalização e Dominância</b>", "",
         f"• Market Cap: <code>{fmt_money(data.get('market_cap'))}</code>",
         f"• Dominância: <code>{dominance.get(symbol, 'N/D')}%</code>",
         f"• Ranking: <code>#{data.get('market_cap_rank', 'N/D')}</code>", "",
-        "━━━━━━━━━━━━━━", "🐋 <b>Whale / Miner Activity — dados indisponíveis</b>", "",
-        f"• Transações >100 BTC: <code>{whale['large_txs']}</code>",
-        f"• Grandes depósitos: <code>{whale['exchange_deposits']}</code>",
-        f"• Miner Flow: <code>{whale['miner_flow']}</code>", "",
-        "Sem dados de transações grandes, endereços identificados ou fluxos de mineradores; nenhuma atividade institucional é inferida.", "",
-        "━━━━━━━━━━━━━━", "📉 <b>Exchange Whale Ratio — indisponível</b>", "",
-        f"• Exchange Whale Ratio: <code>{whale['whale_ratio']}</code>",
-        f"• Pressão Vendedora: <code>{whale['pressure']}</code>", "",
-        "Não calculado: requer dados reais de inflows e entidades de carteiras.", "",
         "━━━━━━━━━━━━━━", "⚙️ <b>Contexto da Rede</b>", "",
         f"• Hashrate BTC: <code>{btc_onchain.get('hashrate_eh', 'N/D')} EH/s</code>",
         f"• Fee Média: <code>{btc_onchain.get('fee_medium', 'N/D')} sat/vB</code>",
@@ -98,15 +117,15 @@ def build_asset_report(symbol, data, snapshot):
         "━━━━━━━━━━━━━━", "⚠️ <i>Relatório automatizado via GitHub Actions</i>",
     ]
     if symbol == "BTC":
-        metrics = snapshot.get("new_metrics", {})
         vp = metrics.get("valuation_profitability", {})
         liq = metrics.get("stablecoin_liquidity", {})
         lines.extend([
             "", "━━━━━━━━━━━━━━", "🧭 <b>Valuation & Realização (BTC)</b>", "",
-            f"• MVRV Z-Score: <code>{vp.get('mvrv_zscore') if vp.get('mvrv_zscore') is not None else 'N/D'}</code>",
-            f"• SOPR diário: <code>{vp.get('sopr') if vp.get('sopr') is not None else 'N/D'}</code>",
-            f"• SOPR média 7d: <code>{vp.get('sopr_7d') if vp.get('sopr_7d') is not None else 'N/D'}</code>",
-            f"• Fonte: {vp.get('source', 'N/D')} — KOTE_API_KEY necessária para MVRV/SOPR.",
+            f"• MVRV Z-Score: <code>{vp.get('mvrv_zscore'):.3f if vp.get('mvrv_zscore') is not None else 'N/D'}</code>",
+            f"• SOPR diário: <code>{vp.get('sopr'):.4f if vp.get('sopr') is not None else 'N/D'}</code>",
+            f"• SOPR média 7d: <code>{vp.get('sopr_7d'):.4f if vp.get('sopr_7d') is not None else 'N/D'}</code>",
+            f"• Data MVRV/SOPR: <code>{vp.get('mvrv_date') or vp.get('sopr_date') or 'N/D'}</code>",
+            f"• Fonte: Kote Charts — <a href='https://kotecharts.com/docs'>metodologia e API</a>.",
             "━━━━━━━━━━━━━━", "💧 <b>Liquidez em Stablecoins</b>", "",
             f"• Oferta agregada: <code>{fmt_money(liq.get('total_usd'))}</code>",
             f"• Variação 30d: <code>{fmt_pct(liq.get('change_30d_pct'))}</code>",
