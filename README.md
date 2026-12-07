@@ -12,7 +12,7 @@ Projeto desenvolvido em Python utilizando APIs públicas gratuitas, GitHub Actio
 ✅ Monitoramento BTC / ETH / SOL  
 ✅ Dados reais em tempo real  
 ✅ Pipeline automatizado via GitHub Actions  
-⚠️ Whale Activity / Whale Ratio: indisponíveis até integração de fontes on-chain reais  
+✅ Whale Activity / Whale Ratio: coletados via Kote Charts, sujeitos à cobertura de carteiras identificadas  
 ✅ Fear & Greed Index  
 ✅ Dominância BTC / ETH  
 ✅ Dados on-chain BTC  
@@ -75,7 +75,7 @@ onchain-telegram-reporter/
 ## 📊 Dados de mercado
 - Preço, volume 24h, variação 24h/7d, market cap, dominância e ranking via CoinGecko.
 
-## ⚠️ Métricas on-chain ainda não integradas
+## Métricas on-chain
 - Exchange Inflow / Netflow / Reserves: indisponíveis; não inferir a partir de preço ou volume.
 - Whale Activity / Whale Ratio / Miner Flow: indisponíveis até integrar dados de endereços e entidades.
 
@@ -126,7 +126,7 @@ O projeto utiliza:
 ```text
 TELEGRAM_BOT_TOKEN
 TELEGRAM_CHAT_ID
-KOTE_API_KEY (optional — Kote Charts MVRV/SOPR)
+KOTE_API_KEY (required for Kote on-chain metrics)
 ```
 
 Configure no GitHub Secrets:
