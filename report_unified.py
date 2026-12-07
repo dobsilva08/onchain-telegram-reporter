@@ -51,21 +51,22 @@ def _network_context_lines(symbol, btc_onchain, network_metrics):
     elif symbol == "ETH":
         lines = [
             f"• Gas Price Ethereum: <code>{fmt_num(network.get('gas_price_gwei'))} Gwei</code>",
-            f"• Fee média Ethereum: <code>{fmt_money(network.get('avg_fee_usd'))}</code>",
-            f"• Burn Rate Ethereum: <code>{fmt_num(network.get('burn_rate_eth'))} ETH</code>",
+            f"• Taxa estimada transferência simples (21k gas): <code>{fmt_money(network.get('simple_transfer_fee_usd'))}</code>",
+            f"• Burn Rate Ethereum: <code>N/D</code>",
         ]
     elif symbol == "SOL":
         lines = [
             f"• TPS Solana: <code>{fmt_num(network.get('tps'))}</code>",
             f"• Transações Solana (24h): <code>{fmt_num(network.get('transactions_24h'), 0)}</code>",
-            f"• Fee média Solana: <code>{fmt_num(network.get('avg_fee_sol'), 8)} SOL</code>",
+            f"• Fee média Solana: <code>N/D (fonte ainda não integrada)</code>",
         ]
     else:
         lines = ["• Métricas específicas da rede: <code>N/D</code>"]
 
     fng = network_metrics.get("fear_greed") if isinstance(network_metrics, dict) else None
     return lines + [
-        f"• Sentimento global (Fear & Greed): <code>{fng if fng is not None else 'N/D'}/100</code>"
+        f"• Sentimento global (Fear & Greed): <code>{fng if fng is not None else 'N/D'}/100</code>",
+        f"• Atualização das métricas de rede: <code>{network.get('observed_at') or 'N/D'}</code>"
     ]
 
 
