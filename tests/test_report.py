@@ -1,8 +1,29 @@
 import unittest
 
 from report_unified import build_asset_report
-from collector_unified import fetch_dominance
+from collector_unified import fetch_dominance, fetch_eth_network_metrics, fetch_sol_network_metrics
 from unittest.mock import patch
+
+
+class NetworkCollectorTests(unittest.TestCase):
+    @patch("collector_unified._rpc_post")
+    def test_eth_gas_price_and_simple_transfer_fee(self, mock_rpc):
+        mock_rpc.return_value = hex(20_000_000_000)
+        result = fetch_eth_network_metrics(2000)
+        self.assertEqual(result["gas_price_gwei"], 20.0)
+        self.assertEqual(result["simple_transfer_fee_usd"], 0.00084)
+        self.assertIsNone(result["burn_rate_eth"])
+
+    @patch("collector_unified._rpc_post")
+    def test_sol_tps_uses_weighted_recent_performance_samples(self, mock_rpc):
+        mock_rpc.return_value = [
+            {"numTransactions": 600, "samplePeriodSecs": 60},
+            {"numTransactions": 900, "samplePeriodSecs": 60},
+        ]
+        result = fetch_sol_network_metrics()
+        self.assertEqual(result["tps"], 12.5)
+        self.assertIsNone(result["transactions_24h"])
+        self.assertIsNone(result["avg_fee_sol"])
 
 
 class DominanceCollectorTests(unittest.TestCase):
