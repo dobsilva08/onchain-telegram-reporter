@@ -1,7 +1,10 @@
 import unittest
 
 from report_unified import build_asset_report
-from collector_unified import fetch_dominance, fetch_eth_network_metrics, fetch_sol_network_metrics
+from collector_unified import (
+    fetch_dominance, fetch_eth_network_metrics, fetch_sol_network_metrics,
+    validate_network_metrics,
+)
 from unittest.mock import patch
 
 
@@ -32,6 +35,52 @@ class NetworkCollectorTests(unittest.TestCase):
         self.assertIsNone(result["transactions_24h"])
         self.assertIsNone(result["avg_fee_sol"])
         self.assertEqual(result["priority_fee_micro_lamports_per_cu"], 100)
+
+
+class NetworkValidationTests(unittest.TestCase):
+    def test_valid_network_metrics_are_reported_with_source_and_timestamp(self):
+        validation = validate_network_metrics({
+            "ETH": {
+                "gas_price_gwei": 18.5,
+                "simple_transfer_fee_usd": 0.77,
+                "source": "Ethereum JSON-RPC (eth_gasPrice)",
+                "observed_at": "2026-12-07T23:00:00+00:00",
+                "attempted_at": "2026-12-07T23:00:00+00:00",
+            },
+            "SOL": {
+                "tps": 3200.0,
+                "priority_fee_micro_lamports_per_cu": 12.0,
+                "source": "Solana JSON-RPC",
+                "observed_at": "2026-12-07T23:00:00+00:00",
+            },
+        })
+        self.assertEqual(validation["ETH"]["status"], "OK")
+        self.assertEqual(validation["ETH"]["metrics"]["gas_price_gwei"]["value"], 18.5)
+        self.assertEqual(validation["ETH"]["metrics"]["gas_price_gwei"]["unit"], "Gwei")
+        self.assertEqual(validation["ETH"]["observed_at"], "2026-12-07T23:00:00+00:00")
+        self.assertEqual(validation["SOL"]["status"], "OK")
+
+    def test_missing_metric_is_partial_and_rpc_failure_is_error(self):
+        validation = validate_network_metrics({
+            "ETH": {
+                "gas_price_gwei": 20.0,
+                "simple_transfer_fee_usd": None,
+                "source": "Ethereum JSON-RPC",
+                "observed_at": "2026-12-07T23:00:00+00:00",
+            },
+            "SOL": {
+                "tps": None,
+                "priority_fee_micro_lamports_per_cu": None,
+                "source": "Solana JSON-RPC",
+                "observed_at": None,
+                "error": "RPC timeout",
+            },
+        })
+        self.assertEqual(validation["ETH"]["status"], "PARTIAL")
+        self.assertEqual(validation["ETH"]["metrics"]["simple_transfer_fee_usd"]["status"], "MISSING")
+        self.assertEqual(validation["SOL"]["status"], "ERROR")
+        self.assertEqual(validation["SOL"]["metrics"]["tps"]["status"], "ERROR")
+        self.assertEqual(validation["SOL"]["error"], "RPC timeout")
 
 
 class DominanceCollectorTests(unittest.TestCase):
