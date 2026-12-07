@@ -66,6 +66,41 @@ class OnchainMetricsTests(unittest.TestCase):
         self.assertIsNotNone(result["sopr"])
         self.assertIsNotNone(result["sopr_7d"])
 
+
+    def test_stablecoin_series_returns_observation_date_and_30d_change(self):
+        today = datetime.now(timezone.utc).date()
+        series = [
+            {
+                "date": int(datetime.combine(today - timedelta(days=30), datetime.min.time(), tzinfo=timezone.utc).timestamp()),
+                "totalCirculating": {"USDT": 100.0, "USDC": 50.0},
+            },
+            {
+                "date": int(datetime.combine(today, datetime.min.time(), tzinfo=timezone.utc).timestamp()),
+                "totalCirculating": {"USDT": 110.0, "USDC": 55.0},
+            },
+        ]
+        with patch.object(metrics, "_get_json", return_value=series):
+            result = metrics.fetch_stablecoin_liquidity()
+        self.assertTrue(result["available"])
+        self.assertEqual(result["date"], today.isoformat())
+        self.assertAlmostEqual(result["total_usd"], 165.0)
+        self.assertAlmostEqual(result["change_30d_pct"], 10.0)
+
+    def test_stablecoin_stale_series_is_not_published(self):
+        today = datetime.now(timezone.utc).date()
+        old_day = today - timedelta(days=10)
+        series = [{
+            "date": int(datetime.combine(old_day, datetime.min.time(), tzinfo=timezone.utc).timestamp()),
+            "totalCirculating": {"USDT": 100.0},
+        }, {
+            "date": int(datetime.combine(old_day + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc).timestamp()),
+            "totalCirculating": {"USDT": 101.0},
+        }]
+        with patch.object(metrics, "_get_json", return_value=series):
+            result = metrics.fetch_stablecoin_liquidity()
+        self.assertFalse(result["available"])
+        self.assertIsNone(result["total_usd"])
+
     def test_stablecoin_timestamp_accepts_iso_date(self):
         self.assertEqual(metrics._timestamp_date("2026-12-07T00:00:00Z"), "2026-12-07")
         self.assertEqual(metrics._timestamp_date(1796601600), "2026-12-07")
