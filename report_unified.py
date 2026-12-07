@@ -35,6 +35,40 @@ def fmt_ratio(value):
     return "N/D" if value is None else f"{value:.3f} ({value * 100:.1f}%)"
 
 
+def fmt_dominance(value):
+    return "N/D" if value is None else f"{value:.2f}%"
+
+
+def _network_context_lines(symbol, btc_onchain, network_metrics):
+    """Renderiza somente métricas pertencentes à blockchain do ativo."""
+    network = network_metrics.get(symbol, {}) if isinstance(network_metrics, dict) else {}
+
+    if symbol == "BTC":
+        lines = [
+            f"• Hashrate BTC: <code>{fmt_num(btc_onchain.get('hashrate_eh'))} EH/s</code>",
+            f"• Fee média BTC: <code>{fmt_num(btc_onchain.get('fee_medium'), 0)} sat/vB</code>",
+        ]
+    elif symbol == "ETH":
+        lines = [
+            f"• Gas Price Ethereum: <code>{fmt_num(network.get('gas_price_gwei'))} Gwei</code>",
+            f"• Fee média Ethereum: <code>{fmt_money(network.get('avg_fee_usd'))}</code>",
+            f"• Burn Rate Ethereum: <code>{fmt_num(network.get('burn_rate_eth'))} ETH</code>",
+        ]
+    elif symbol == "SOL":
+        lines = [
+            f"• TPS Solana: <code>{fmt_num(network.get('tps'))}</code>",
+            f"• Transações Solana (24h): <code>{fmt_num(network.get('transactions_24h'), 0)}</code>",
+            f"• Fee média Solana: <code>{fmt_num(network.get('avg_fee_sol'), 8)} SOL</code>",
+        ]
+    else:
+        lines = ["• Métricas específicas da rede: <code>N/D</code>"]
+
+    fng = network_metrics.get("fear_greed") if isinstance(network_metrics, dict) else None
+    return lines + [
+        f"• Sentimento global (Fear & Greed): <code>{fng if fng is not None else 'N/D'}/100</code>"
+    ]
+
+
 def score_market(change_24h, fear_greed):
     score = 50
     if change_24h is not None:
@@ -108,6 +142,7 @@ def _btc_onchain_sections(metrics):
 def build_asset_report(symbol, data, snapshot):
     fng = snapshot.get("fear_greed", {})
     btc_onchain = snapshot.get("btc_onchain", {})
+    network_metrics = snapshot.get("network_metrics", {})
     dominance = snapshot.get("dominance", {})
     fear_value = fng.get("value")
     fear_class = fng.get("classification", "N/D")
@@ -130,12 +165,11 @@ def build_asset_report(symbol, data, snapshot):
     lines.extend([
         "━━━━━━━━━━━━━━", "🏦 <b>Capitalização e Dominância</b>", "",
         f"• Market Cap: <code>{fmt_money(data.get('market_cap'))}</code>",
-        f"• Dominância: <code>{dominance.get(symbol, 'N/D')}%</code>",
+        f"• Dominância: <code>{fmt_dominance(dominance.get(symbol))}</code>",
         f"• Ranking: <code>#{data.get('market_cap_rank', 'N/D')}</code>", "",
         "━━━━━━━━━━━━━━", "⚙️ <b>Contexto da Rede</b>", "",
-        f"• Hashrate BTC: <code>{btc_onchain.get('hashrate_eh', 'N/D')} EH/s</code>",
-        f"• Fee Média: <code>{btc_onchain.get('fee_medium', 'N/D')} sat/vB</code>",
-        f"• Fear & Greed: <code>{fear_value if fear_value is not None else 'N/D'}/100 - {fear_class}</code>", "",
+        *_network_context_lines(symbol, btc_onchain, {**network_metrics, "fear_greed": fear_value}),
+        f"• Classificação do sentimento global: <code>{fear_class}</code>", "",
         "━━━━━━━━━━━━━━", "📊 <b>Interpretação Executiva</b>", "",
         f"• Score de Mercado: <code>{score}/100</code>",
         f"• Viés de Mercado: {bias}", f"• Classificação: {score_label}",
