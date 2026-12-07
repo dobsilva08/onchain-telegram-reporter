@@ -126,7 +126,7 @@ jobs:
               print(f"{item['label']}: fallback attempt {attempt}/2 dispatched.")
 
           if alerts:
-              notify("ON-CHAIN DELIVERY WATCHDOG — " + today + " (BRT)\\n\\n" + "\\n\\n".join(alerts))
+              notify("ON-CHAIN DELIVERY WATCHDOG — " + today + " (BRT)\n\n" + "\n\n".join(alerts))
           else:
               print("No actionable delivery anomaly detected.")
           PY
