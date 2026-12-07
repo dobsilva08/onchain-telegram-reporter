@@ -64,10 +64,14 @@ def _network_context_lines(symbol, btc_onchain, network_metrics):
         lines = ["• Métricas específicas da rede: <code>N/D</code>"]
 
     fng = network_metrics.get("fear_greed") if isinstance(network_metrics, dict) else None
-    return lines + [
-        f"• Sentimento global (Fear & Greed): <code>{fng if fng is not None else 'N/D'}/100</code>",
-        f"• Atualização das métricas de rede: <code>{network.get('observed_at') or 'N/D'}</code>"
-    ]
+    lines.append(
+        f"• Sentimento global (Fear & Greed): <code>{fng if fng is not None else 'N/D'}/100</code>"
+    )
+    if symbol in ("ETH", "SOL"):
+        lines.append(
+            f"• Atualização das métricas de rede: <code>{network.get('observed_at') or 'N/D'}</code>"
+        )
+    return lines
 
 
 def score_market(change_24h, fear_greed):
