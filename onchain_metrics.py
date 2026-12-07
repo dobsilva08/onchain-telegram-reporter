@@ -228,9 +228,8 @@ def fetch_mvrv_sopr():
     sopr_points = [
         p for p in _series(sopr_data)
         if _point_date(p) and _num(p, "sopr") is not None
-        and (datetime.now(timezone.utc).date() - _point_date(p)).days <= 1
     ]
-    if sopr_points:
+    if sopr_points and (datetime.now(timezone.utc).date() - _point_date(sopr_points[-1])).days <= 1:
         result["sopr"] = _num(sopr_points[-1], "sopr")
         result["sopr_date"] = _date_text(sopr_points[-1])
         last7 = sopr_points[-7:]
