@@ -32,6 +32,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Validar configuração da API on-chain
+        env:
+          KOTE_API_KEY: ${{ secrets.KOTE_API_KEY }}
+        run: |
+          if [ -z "$KOTE_API_KEY" ]; then
+            echo "::warning::KOTE_API_KEY não configurada; métricas Kote serão exibidas como N/D."
+          else
+            echo "KOTE_API_KEY configurada (valor protegido)."
+          fi
+
       - name: Executar pipeline
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
