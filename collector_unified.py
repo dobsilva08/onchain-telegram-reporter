@@ -5,6 +5,7 @@ import requests
 from onchain_metrics import collect_new_metrics
 import json
 import os
+from statistics import median
 from datetime import datetime, timezone
 
 TIMEOUT = 20
@@ -218,6 +219,7 @@ def fetch_sol_network_metrics():
         "tps": None,
         "transactions_24h": None,
         "avg_fee_sol": None,
+        "priority_fee_micro_lamports_per_cu": None,
         "observed_at": None,
         "source": "Solana JSON-RPC",
     }
@@ -242,6 +244,24 @@ def fetch_sol_network_metrics():
             raise ValueError("Amostras de performance sem duração válida")
         total_transactions = sum(sample["numTransactions"] for sample in valid)
         result["tps"] = round(total_transactions / total_seconds, 2)
+
+        priority_fees = _rpc_post(SOL_RPC_URL, {
+            "jsonrpc": "2.0",
+            "method": "getRecentPrioritizationFees",
+            "params": [],
+            "id": 2,
+        })
+        if isinstance(priority_fees, list):
+            values = [
+                item.get("prioritizationFee")
+                for item in priority_fees
+                if isinstance(item, dict)
+                and isinstance(item.get("prioritizationFee"), (int, float))
+                and item.get("prioritizationFee") >= 0
+            ]
+            if values:
+                result["priority_fee_micro_lamports_per_cu"] = round(median(values), 2)
+
         result["observed_at"] = datetime.now(timezone.utc).isoformat()
     except Exception as exc:
         print(f"[NETWORK] Solana RPC indisponível: {exc}")
