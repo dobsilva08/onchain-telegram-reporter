@@ -52,10 +52,33 @@ class ReportFormattingTests(unittest.TestCase):
         self.assertIn("SOPR diário: <code>0.9815</code>", report)
         self.assertIn("Data da série: <code>2026-12-07</code>", report)
 
-    def test_non_btc_reports_do_not_display_btc_only_metrics(self):
+    def test_btc_report_shows_only_btc_network_metrics(self):
+        report = build_asset_report("BTC", self.market, self.snapshot)
+        self.assertIn("Hashrate BTC: <code>985.27 EH/s</code>", report)
+        self.assertIn("Fee média BTC: <code>1 sat/vB</code>", report)
+        self.assertIn("Sentimento global (Fear & Greed): <code>6/100</code>", report)
+
+    def test_eth_report_never_reuses_btc_network_metrics(self):
         report = build_asset_report("ETH", self.market, self.snapshot)
+        self.assertNotIn("Hashrate BTC", report)
+        self.assertNotIn("sat/vB", report)
+        self.assertIn("Gas Price Ethereum: <code>N/D Gwei</code>", report)
+        self.assertIn("Sentimento global (Fear & Greed): <code>6/100</code>", report)
         self.assertNotIn("Exchange Netflow 24h", report)
         self.assertNotIn("Miner Flow", report)
+
+    def test_sol_report_never_reuses_btc_network_metrics(self):
+        report = build_asset_report("SOL", self.market, self.snapshot)
+        self.assertNotIn("Hashrate BTC", report)
+        self.assertNotIn("sat/vB", report)
+        self.assertIn("TPS Solana: <code>N/D</code>", report)
+        self.assertIn("Fee média Solana: <code>N/D SOL</code>", report)
+
+    def test_missing_dominance_is_rendered_as_nd_without_percent(self):
+        self.snapshot["dominance"]["SOL"] = None
+        report = build_asset_report("SOL", self.market, self.snapshot)
+        self.assertIn("Dominância: <code>N/D</code>", report)
+        self.assertNotIn("Dominância: <code>N/D%", report)
 
 
 if __name__ == "__main__":
