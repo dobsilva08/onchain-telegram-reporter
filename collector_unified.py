@@ -6,6 +6,7 @@ from onchain_metrics import collect_new_metrics
 import json
 import os
 from statistics import median
+import math
 from datetime import datetime, timezone
 
 TIMEOUT = 20
@@ -191,7 +192,9 @@ def fetch_eth_network_metrics(eth_price_usd=None):
         "simple_transfer_fee_usd": None,
         "burn_rate_eth": None,
         "observed_at": None,
-        "source": "Ethereum JSON-RPC",
+        "attempted_at": datetime.now(timezone.utc).isoformat(),
+        "source": "Ethereum JSON-RPC (eth_gasPrice)",
+        "error": None,
     }
     try:
         gas_price_hex = _rpc_post(ETH_RPC_URL, {
@@ -209,6 +212,7 @@ def fetch_eth_network_metrics(eth_price_usd=None):
             )
         result["observed_at"] = datetime.now(timezone.utc).isoformat()
     except Exception as exc:
+        result["error"] = str(exc)[:240]
         print(f"[NETWORK] Ethereum RPC indisponível: {exc}")
     return result
 
@@ -221,7 +225,9 @@ def fetch_sol_network_metrics():
         "avg_fee_sol": None,
         "priority_fee_micro_lamports_per_cu": None,
         "observed_at": None,
-        "source": "Solana JSON-RPC",
+        "attempted_at": datetime.now(timezone.utc).isoformat(),
+        "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
+        "error": None,
     }
     try:
         samples = _rpc_post(SOL_RPC_URL, {
@@ -264,8 +270,70 @@ def fetch_sol_network_metrics():
 
         result["observed_at"] = datetime.now(timezone.utc).isoformat()
     except Exception as exc:
+        result["error"] = str(exc)[:240]
         print(f"[NETWORK] Solana RPC indisponível: {exc}")
     return result
+
+
+def _metric_check(value, unit, source, observed_at, error=None):
+    valid = isinstance(value, (int, float)) and math.isfinite(value) and value >= 0
+    return {
+        "status": "OK" if valid else ("ERROR" if error else "MISSING"),
+        "value": value if valid else None,
+        "unit": unit,
+        "source": source,
+        "observed_at": observed_at,
+    }
+
+
+def validate_network_metrics(network_metrics):
+    """Valida presença, tipo e não negatividade das métricas ETH/SOL."""
+    definitions = {
+        "ETH": [("gas_price_gwei", "Gwei"), ("simple_transfer_fee_usd", "USD (21k gas)")],
+        "SOL": [("tps", "transactions/second"), ("priority_fee_micro_lamports_per_cu", "µ-lamports/CU")],
+    }
+    validation = {}
+    for symbol, metrics in definitions.items():
+        data = network_metrics.get(symbol, {}) or {}
+        observed_at = data.get("observed_at")
+        checks = {}
+        for field, unit in metrics:
+            checks[field] = _metric_check(
+                data.get(field), unit, data.get("source", "unknown"),
+                observed_at, data.get("error")
+            )
+        states = [item["status"] for item in checks.values()]
+        overall = "OK" if all(state == "OK" for state in states) else (
+            "ERROR" if all(state == "ERROR" for state in states) else "PARTIAL"
+        )
+        validation[symbol] = {
+            "status": overall,
+            "source": data.get("source", "unknown"),
+            "observed_at": observed_at,
+            "attempted_at": data.get("attempted_at"),
+            "error": data.get("error"),
+            "metrics": checks,
+        }
+    return validation
+
+
+def log_network_validation(validation):
+    """Registra valor, unidade, origem, status e horário de coleta."""
+    for symbol, data in validation.items():
+        print(
+            f"[NETWORK_VALIDATION] {symbol} status={data['status']} "
+            f"source={data['source']} observed_at={data['observed_at'] or 'N/D'} "
+            f"attempted_at={data['attempted_at'] or 'N/D'}"
+        )
+        for name, metric in data["metrics"].items():
+            value = metric["value"] if metric["value"] is not None else "N/D"
+            print(
+                f"[NETWORK_METRIC] asset={symbol} metric={name} value={value} "
+                f"unit={metric['unit']} status={metric['status']} "
+                f"source={metric['source']} observed_at={metric['observed_at'] or 'N/D'}"
+            )
+        if data.get("error"):
+            print(f"[NETWORK_ERROR] asset={symbol} error={data['error']}")
 
 
 def fetch_network_metrics(market):
@@ -320,6 +388,8 @@ def collect_all():
 
     print("[4/6] Coletando métricas específicas de Ethereum e Solana...")
     network_metrics = fetch_network_metrics(market)
+    network_validation = validate_network_metrics(network_metrics)
+    log_network_validation(network_validation)
 
     print("[5/6] Coletando Fear & Greed...")
     fng = fetch_fear_greed()
@@ -333,6 +403,7 @@ def collect_all():
         "dominance": dominance,
         "btc_onchain": btc_onchain,
         "network_metrics": network_metrics,
+        "network_validation": network_validation,
         "fear_greed": fng,
         "new_metrics": new_metrics
     }
