@@ -134,7 +134,7 @@ def fetch_exchange_metrics():
     ]
     if valid:
         latest = valid[-1]
-        if (datetime.now(timezone.utc).date() - _point_date(latest)).days <= 1:
+        if (datetime.now(timezone.utc).date() - _point_date(latest)).days == 0:
             result.update({
                 "inflow_btc": _num(latest, "exInBtc"),
                 "outflow_btc": _num(latest, "exOutBtc"),
@@ -143,7 +143,7 @@ def fetch_exchange_metrics():
                 "partial": bool(latest.get("partial", False)),
             })
         last7 = valid[-7:]
-        if len(last7) == 7 and _has_consecutive_days(last7) and (datetime.now(timezone.utc).date() - _point_date(last7[-1])).days <= 1:
+        if len(last7) == 7 and _has_consecutive_days(last7) and (datetime.now(timezone.utc).date() - _point_date(last7[-1])).days == 0:
             result["inflow_ma7_btc"] = sum(_num(p, "exInBtc") for p in last7) / 7
 
     reserve_data = _kote_chart("exchange-reserve", include_partial=False)
@@ -171,20 +171,20 @@ def fetch_whale_metrics():
         "observed_at": None, "source": "Kote Charts",
     }
     tx_data = _kote_chart("whale-tx-volume", include_partial=True)
-    tx = _latest_point(tx_data, ["whaleCnt100", "whaleVol100"], 24)
+    tx = _latest_point(tx_data, ["whaleCnt100", "whaleVol100"], 12)
     if tx:
         result["tx_count_100_btc"] = _num(tx, "whaleCnt100")
         result["tx_volume_100_btc"] = _num(tx, "whaleVol100")
         result["observed_at"] = _date_text(tx)
 
     deposit_data = _kote_chart("whale-to-exchange", include_partial=True)
-    deposit = _latest_point(deposit_data, ["whaleToExBtc"], 24)
+    deposit = _latest_point(deposit_data, ["whaleToExBtc"], 12)
     if deposit:
         result["exchange_deposit_100_btc"] = _num(deposit, "whaleToExBtc")
         result["deposit_observed_at"] = _date_text(deposit)
 
     ratio_data = _kote_chart("exchange-whale-ratio", include_partial=True)
-    ratio = _latest_point(ratio_data, ["whaleRatio", "exInBtc", "exTop10InBtc"], 24)
+    ratio = _latest_point(ratio_data, ["whaleRatio", "exInBtc", "exTop10InBtc"], 12)
     if ratio:
         result["exchange_whale_ratio"] = _num(ratio, "whaleRatio")
         result["total_inflow_btc"] = _num(ratio, "exInBtc")
@@ -199,7 +199,7 @@ def fetch_miner_metrics():
         "reserve_btc": None, "observed_at": None, "source": "Kote Charts",
     }
     data = _kote_chart("miner-flows", include_partial=True)
-    point = _latest_point(data, ["minerInBtc", "minerOutBtc", "minerNetBtc", "minerReserveBtc"], 24)
+    point = _latest_point(data, ["minerInBtc", "minerOutBtc", "minerNetBtc", "minerReserveBtc"], 12)
     if point:
         result.update({
             "inflow_btc": _num(point, "minerInBtc"),
@@ -229,7 +229,7 @@ def fetch_mvrv_sopr():
         p for p in _series(sopr_data)
         if _point_date(p) and _num(p, "sopr") is not None
     ]
-    if sopr_points and (datetime.now(timezone.utc).date() - _point_date(sopr_points[-1])).days <= 1:
+    if sopr_points and (datetime.now(timezone.utc).date() - _point_date(sopr_points[-1])).days == 0:
         result["sopr"] = _num(sopr_points[-1], "sopr")
         result["sopr_date"] = _date_text(sopr_points[-1])
         last7 = sopr_points[-7:]
