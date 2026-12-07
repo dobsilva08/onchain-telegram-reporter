@@ -12,8 +12,7 @@ Projeto desenvolvido em Python utilizando APIs públicas gratuitas, GitHub Actio
 ✅ Monitoramento BTC / ETH / SOL  
 ✅ Dados reais em tempo real  
 ✅ Pipeline automatizado via GitHub Actions  
-✅ Whale Activity (estimado)  
-✅ Whale Ratio (estimado)  
+⚠️ Whale Activity / Whale Ratio: indisponíveis até integração de fontes on-chain reais  
 ✅ Fear & Greed Index  
 ✅ Dominância BTC / ETH  
 ✅ Dados on-chain BTC  
@@ -29,11 +28,9 @@ Projeto desenvolvido em Python utilizando APIs públicas gratuitas, GitHub Actio
 🟠 RELATÓRIO ON-CHAIN BTC
 📅 Diário
 
-📥 Exchange Inflow
-📤 Exchange Netflow
-🏦 Reservas em Exchanges
-🐋 Whale Activity
-📉 Whale Ratio
+📊 Mercado: preço, volume e capitalização
+⚠️ Exchange Inflow / Netflow / Reserves: N/D até fonte real
+⚠️ Whale Activity / Whale Ratio: N/D até fonte real
 ⚙️ Contexto da Rede
 📊 Interpretação Executiva
 ```
@@ -75,27 +72,12 @@ onchain-telegram-reporter/
 
 # 📊 Métricas Monitoradas
 
-## 📥 Exchange Inflow
-- Volume 24h
-- Fluxo recente
+## 📊 Dados de mercado
+- Preço, volume 24h, variação 24h/7d, market cap, dominância e ranking via CoinGecko.
 
-## 📤 Exchange Netflow
-- Variação semanal
-- Acumulação/distribuição
-
-## 🏦 Reservas em Exchanges
-- Market Cap
-- Dominância
-- Ranking
-
-## 🐋 Whale Activity
-- Grandes transações
-- Depósitos institucionais
-- Miner flow
-
-## 📉 Whale Ratio
-- Whale Ratio estimado
-- Pressão vendedora
+## ⚠️ Métricas on-chain ainda não integradas
+- Exchange Inflow / Netflow / Reserves: indisponíveis; não inferir a partir de preço ou volume.
+- Whale Activity / Whale Ratio / Miner Flow: indisponíveis até integrar dados de endereços e entidades.
 
 ## ⚙️ Contexto da Rede
 - Hashrate
@@ -105,7 +87,7 @@ onchain-telegram-reporter/
 ## 📊 Interpretação Executiva
 - Score quantitativo
 - Viés de mercado
-- Estratégia automática
+- Classificação de mercado baseada em preço e Fear & Greed (não é score on-chain nem recomendação)
 
 ---
 
