@@ -99,6 +99,15 @@ def _date_text(point):
     return observed.isoformat() if observed else None
 
 
+def _has_consecutive_days(points, count=7):
+    if len(points) < count:
+        return False
+    dates = [_point_date(p) for p in points[-count:]]
+    if any(day is None for day in dates):
+        return False
+    return all((dates[i] - dates[i - 1]).days == 1 for i in range(1, len(dates)))
+
+
 def _kote_result(data, point):
     if not data or not point:
         return None
@@ -134,7 +143,7 @@ def fetch_exchange_metrics():
                 "partial": bool(latest.get("partial", False)),
             })
         last7 = valid[-7:]
-        if len(last7) == 7 and (datetime.now(timezone.utc).date() - _point_date(last7[-1])).days <= 1:
+        if len(last7) == 7 and _has_consecutive_days(last7) and (datetime.now(timezone.utc).date() - _point_date(last7[-1])).days <= 1:
             result["inflow_ma7_btc"] = sum(_num(p, "exInBtc") for p in last7) / 7
 
     reserve_data = _kote_chart("exchange-reserve", include_partial=False)
@@ -225,7 +234,7 @@ def fetch_mvrv_sopr():
         result["sopr"] = _num(sopr_points[-1], "sopr")
         result["sopr_date"] = _date_text(sopr_points[-1])
         last7 = sopr_points[-7:]
-        if len(last7) == 7:
+        if len(last7) == 7 and _has_consecutive_days(last7):
             result["sopr_7d"] = sum(_num(p, "sopr") for p in last7) / 7
     result["available"] = result["mvrv_zscore"] is not None or result["sopr"] is not None
     return result
