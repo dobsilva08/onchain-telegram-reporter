@@ -1,6 +1,32 @@
 import unittest
 
 from report_unified import build_asset_report
+from collector_unified import fetch_dominance
+from unittest.mock import patch
+
+
+class DominanceCollectorTests(unittest.TestCase):
+    @patch("collector_unified.fetch_json")
+    def test_sol_dominance_is_calculated_from_market_caps(self, mock_fetch):
+        mock_fetch.return_value = {
+            "data": {
+                "market_cap_percentage": {"btc": 54.44, "eth": 10.07},
+                "total_market_cap": {"usd": 2_000_000_000_000},
+            }
+        }
+        market = {"SOL": {"market_cap": 100_000_000_000}}
+        result = fetch_dominance(market)
+        self.assertEqual(result["BTC"], 54.44)
+        self.assertEqual(result["ETH"], 10.07)
+        self.assertEqual(result["SOL"], 5.0)
+
+    @patch("collector_unified.fetch_json")
+    def test_missing_dominance_stays_none_instead_of_zero(self, mock_fetch):
+        mock_fetch.return_value = {"data": {"market_cap_percentage": {}}}
+        result = fetch_dominance({})
+        self.assertIsNone(result["BTC"])
+        self.assertIsNone(result["ETH"])
+        self.assertIsNone(result["SOL"])
 
 
 class ReportFormattingTests(unittest.TestCase):
