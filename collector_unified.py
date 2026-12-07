@@ -167,6 +167,96 @@ def fetch_btc_onchain():
 
 
 # --------------------------------------------------
+# NETWORK-SPECIFIC METRICS (ETH / SOL)
+# --------------------------------------------------
+
+ETH_RPC_URL = os.getenv("ETH_RPC_URL", "https://ethereum-rpc.publicnode.com")
+SOL_RPC_URL = os.getenv("SOL_RPC_URL", "https://api.mainnet-beta.solana.com")
+
+
+def _rpc_post(url, payload):
+    response = requests.post(url, json=payload, timeout=TIMEOUT)
+    response.raise_for_status()
+    body = response.json()
+    if not isinstance(body, dict) or body.get("error") or "result" not in body:
+        raise ValueError("Resposta JSON-RPC inválida")
+    return body["result"]
+
+
+def fetch_eth_network_metrics(eth_price_usd=None):
+    """Obtém gas price via JSON-RPC; taxa USD é estimativa para transferência simples."""
+    result = {
+        "gas_price_gwei": None,
+        "simple_transfer_fee_usd": None,
+        "burn_rate_eth": None,
+        "observed_at": None,
+        "source": "Ethereum JSON-RPC",
+    }
+    try:
+        gas_price_hex = _rpc_post(ETH_RPC_URL, {
+            "jsonrpc": "2.0", "method": "eth_gasPrice", "params": [], "id": 1
+        })
+        gas_price_wei = int(gas_price_hex, 16)
+        if gas_price_wei < 0:
+            raise ValueError("Gas price negativo")
+        gas_price_gwei = gas_price_wei / 1e9
+        result["gas_price_gwei"] = round(gas_price_gwei, 4)
+        if isinstance(eth_price_usd, (int, float)) and eth_price_usd > 0:
+            # Estimativa ilustrativa para transferência simples: 21.000 unidades de gas.
+            result["simple_transfer_fee_usd"] = round(
+                (gas_price_wei * 21_000 / 1e18) * eth_price_usd, 6
+            )
+        result["observed_at"] = datetime.now(timezone.utc).isoformat()
+    except Exception as exc:
+        print(f"[NETWORK] Ethereum RPC indisponível: {exc}")
+    return result
+
+
+def fetch_sol_network_metrics():
+    """Calcula TPS a partir das amostras recentes oficiais do RPC Solana."""
+    result = {
+        "tps": None,
+        "transactions_24h": None,
+        "avg_fee_sol": None,
+        "observed_at": None,
+        "source": "Solana JSON-RPC",
+    }
+    try:
+        samples = _rpc_post(SOL_RPC_URL, {
+            "jsonrpc": "2.0",
+            "method": "getRecentPerformanceSamples",
+            "params": [5],
+            "id": 1,
+        })
+        if not isinstance(samples, list) or not samples:
+            raise ValueError("Amostras de performance ausentes")
+        valid = [
+            sample for sample in samples
+            if isinstance(sample, dict)
+            and isinstance(sample.get("numTransactions"), (int, float))
+            and isinstance(sample.get("samplePeriodSecs"), (int, float))
+            and sample["samplePeriodSecs"] > 0
+        ]
+        total_seconds = sum(sample["samplePeriodSecs"] for sample in valid)
+        if total_seconds <= 0:
+            raise ValueError("Amostras de performance sem duração válida")
+        total_transactions = sum(sample["numTransactions"] for sample in valid)
+        result["tps"] = round(total_transactions / total_seconds, 2)
+        result["observed_at"] = datetime.now(timezone.utc).isoformat()
+    except Exception as exc:
+        print(f"[NETWORK] Solana RPC indisponível: {exc}")
+    return result
+
+
+def fetch_network_metrics(market):
+    """Coleta métricas por rede sem reaproveitar campos de outra blockchain."""
+    return {
+        "ETH": fetch_eth_network_metrics((market.get("ETH") or {}).get("price")),
+        "SOL": fetch_sol_network_metrics(),
+    }
+
+
+# --------------------------------------------------
 # FEAR & GREED
 # --------------------------------------------------
 
@@ -208,9 +298,12 @@ def collect_all():
     print("[3/4] Coletando dados on-chain BTC...")
     btc_onchain = fetch_btc_onchain()
 
-    print("[4/4] Coletando Fear & Greed...")
+    print("[4/6] Coletando métricas específicas de Ethereum e Solana...")
+    network_metrics = fetch_network_metrics(market)
+
+    print("[5/6] Coletando Fear & Greed...")
     fng = fetch_fear_greed()
-    print("[5/5] Coletando MVRV/SOPR e stablecoin liquidity...")
+    print("[6/6] Coletando MVRV/SOPR e stablecoin liquidity...")
     new_metrics = collect_new_metrics()
 
     snapshot = {
@@ -219,6 +312,7 @@ def collect_all():
         "market": market,
         "dominance": dominance,
         "btc_onchain": btc_onchain,
+        "network_metrics": network_metrics,
         "fear_greed": fng,
         "new_metrics": new_metrics
     }
