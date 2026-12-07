@@ -69,19 +69,32 @@ def fetch_market_data():
     return result
 
 
-def fetch_dominance():
-    """Busca dominância BTC/ETH."""
-
+def fetch_dominance(market=None):
+    """Busca dominância BTC/ETH/SOL; SOL é calculada com market caps coerentes."""
     url = "https://api.coingecko.com/api/v3/global"
-
     data = fetch_json(url)
+    global_data = data.get("data", {})
+    dom = global_data.get("market_cap_percentage", {})
+    total_market_cap = global_data.get("total_market_cap", {}).get("usd")
 
-    dom = data.get("data", {}).get("market_cap_percentage", {})
+    result = {}
+    for symbol in ("BTC", "ETH"):
+        value = dom.get(symbol.lower())
+        result[symbol] = round(float(value), 2) if isinstance(value, (int, float)) else None
 
-    return {
-        "BTC": round(dom.get("btc", 0), 2),
-        "ETH": round(dom.get("eth", 0), 2),
-    }
+    sol_value = dom.get("sol")
+    if isinstance(sol_value, (int, float)):
+        result["SOL"] = round(float(sol_value), 2)
+    else:
+        sol_market_cap = (market or {}).get("SOL", {}).get("market_cap")
+        if (isinstance(sol_market_cap, (int, float))
+                and isinstance(total_market_cap, (int, float))
+                and total_market_cap > 0):
+            result["SOL"] = round(sol_market_cap / total_market_cap * 100, 2)
+        else:
+            result["SOL"] = None
+
+    return result
 
 
 # --------------------------------------------------
@@ -190,7 +203,7 @@ def collect_all():
     market = fetch_market_data()
 
     print("[2/4] Coletando dominância...")
-    dominance = fetch_dominance()
+    dominance = fetch_dominance(market)
 
     print("[3/4] Coletando dados on-chain BTC...")
     btc_onchain = fetch_btc_onchain()
