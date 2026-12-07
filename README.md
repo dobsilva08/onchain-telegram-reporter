@@ -223,6 +223,29 @@ GitHub:
 https://github.com/dobsilva08
 
 
+## Métricas on-chain integradas (BTC)
+
+O coletor consulta Kote Charts para métricas reais de exchanges, baleias, mineradores e valuation:
+- Exchange inflow, outflow e netflow (BTC).
+- Média móvel de 7 dias do inflow (BTC).
+- Reservas de exchanges e variação em 7 dias.
+- Transações e volume de transferências ≥100 BTC.
+- Depósitos ≥100 BTC destinados a exchanges.
+- Exchange Whale Ratio e inflow das 10 maiores entradas.
+- Miner inflow, outflow, netflow e reservas.
+- MVRV Z-Score, SOPR e média de 7 dias do SOPR.
+
+Os fluxos e a classificação de entidades dependem de carteiras identificadas. Transferências não comprovam compra ou venda, e a cobertura pode ser incompleta ou revista. Os relatórios exibem a data de observação e mantêm N/D quando a coleta falha ou os dados estão fora da janela de atualização.
+
+A API Kote tem limite documentado de 3 requisições por segundo. O coletor serializa as chamadas e valida datas e campos antes de publicar os valores.
+
+**Configuração:** cadastrar `KOTE_API_KEY` em Settings → Secrets and variables → Actions. A chave é necessária para os indicadores Kote. Não colocar a chave no código ou no snapshot.
+
+**Licença dos dados:** uso não comercial com atribuição; uso comercial exige licença prévia da Kote Charts. O relatório inclui atribuição visível a Kote Charts.
+
+### Testes automatizados
+O workflow `.github/workflows/onchain-tests.yml` executa compilação Python e testes unitários sem enviar mensagens ao Telegram.
+
 ## Novos indicadores (BTC)
 
 - MVRV Z-Score e SOPR diário/média de 7 dias via Kote Charts API. Uso gratuito não comercial com atribuição; requer chave gratuita em KOTE_API_KEY. Sem chave, indicadores aparecem como N/D.
