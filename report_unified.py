@@ -58,7 +58,7 @@ def _network_context_lines(symbol, btc_onchain, network_metrics):
         lines = [
             f"• TPS Solana: <code>{fmt_num(network.get('tps'))}</code>",
             f"• Transações Solana (24h): <code>{fmt_num(network.get('transactions_24h'), 0)}</code>",
-            f"• Fee média Solana: <code>N/D (fonte ainda não integrada)</code>",
+            f"• Fee prioritária mediana Solana: <code>{fmt_num(network.get('priority_fee_micro_lamports_per_cu'))} µ-lamports/CU</code>",
         ]
     else:
         lines = ["• Métricas específicas da rede: <code>N/D</code>"]
