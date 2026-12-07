@@ -92,7 +92,7 @@ def build_asset_report(symbol, data, snapshot):
         f"• Fee Média: <code>{btc_onchain.get('fee_medium', 'N/D')} sat/vB</code>",
         f"• Fear & Greed: <code>{fear_value if fear_value is not None else 'N/D'}/100 - {fear_class}</code>", "",
         "━━━━━━━━━━━━━━", "📊 <b>Interpretação Executiva</b>", "",
-        f"• Score On-Chain: <code>{score}/100</code>",
+        f"• Score de Mercado: <code>{score}/100</code>",
         f"• Viés de Mercado: {bias}", f"• Classificação: {score_label}",
         "• Score combina variação de preço e Fear & Greed; não é um score on-chain puro.", "",
         "━━━━━━━━━━━━━━", "⚠️ <i>Relatório automatizado via GitHub Actions</i>",
