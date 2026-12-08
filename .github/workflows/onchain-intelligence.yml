@@ -32,14 +32,34 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           KOTE_API_KEY: ${{ secrets.KOTE_API_KEY }}
         run: python onchain_intelligence.py
-      - name: Create delivery receipt
+      - name: Validate Telegram text and photo receipt
         if: success()
         run: |
-          mkdir -p delivery
           python - <<'PY'
-          import json, os, datetime
-          now=datetime.datetime.now(datetime.timezone.utc)
-          json.dump({"report":"btc-intelligence","status":"DELIVERED","timestamp_utc":now.isoformat(),"date_brt":now.astimezone(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat(),"run_id":os.getenv("GITHUB_RUN_ID"),"repository":os.getenv("GITHUB_REPOSITORY")},open("delivery/receipt.json","w"),indent=2)
+          import json, os, sys
+          path = "delivery/receipt.json"
+          if not os.path.isfile(path):
+              raise SystemExit("Delivery receipt missing; refusing to mark report delivered.")
+          with open(path, encoding="utf-8") as f:
+              receipt = json.load(f)
+          required = (
+              receipt.get("report") == "btc-intelligence",
+              receipt.get("status") == "DELIVERED",
+              receipt.get("text_sent") is True,
+              bool(receipt.get("text_message_id")),
+              receipt.get("photo_sent") is True,
+              bool(receipt.get("photo_message_id")),
+              isinstance(receipt.get("chart_bytes"), int) and receipt["chart_bytes"] > 0,
+              bool(receipt.get("chart_sha256")),
+              receipt.get("run_id") == os.getenv("GITHUB_RUN_ID"),
+              receipt.get("repository") == os.getenv("GITHUB_REPOSITORY"),
+          )
+          if not all(required):
+              raise SystemExit("Invalid/incomplete Telegram delivery receipt; text and photo confirmation are both required.")
+          print("Validated Telegram text and photo delivery receipt.")
+          print("photo_message_id:", receipt["photo_message_id"])
+          print("text_message_id:", receipt["text_message_id"])
+          print("chart_sha256:", receipt["chart_sha256"])
           PY
       - name: Upload delivery receipt
         if: success()
