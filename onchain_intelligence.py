@@ -2,6 +2,7 @@
 """Standalone daily BTC On-Chain Intelligence report. Does not modify the legacy pipeline."""
 import os
 import json
+import hashlib
 import tempfile
 import requests
 import matplotlib.pyplot as plt
@@ -238,15 +239,69 @@ def generate_mvrv_chart(series, current_value):
 def main():
     print("Coletando indicadores independentes...")
     data = collect_new_metrics()
-    history=load_history()
-    history=save_history(data,history)
-    message = build_report(data,history)
+    history = load_history()
+    history = save_history(data, history)
+    message = build_report(data, history)
     print(message)
-    vp=data.get('valuation_profitability',{}) or {}
-    chart=generate_mvrv_chart(vp.get('mvrv_series'),vp.get('mvrv_zscore'))
-    if chart: send_photo(chart,'📊 <b>BTC — Preço × MVRV Z-Score</b>')
-    send(message)
-    print("Relatório enviado ao Telegram.")
+
+    vp = data.get("valuation_profitability", {}) or {}
+    series = vp.get("mvrv_series")
+    if not isinstance(series, list) or len(series) < 2:
+        raise RuntimeError(
+            "MVRV chart not generated: historical mvrv_series is missing or has fewer than 2 points."
+        )
+
+    chart = generate_mvrv_chart(series, vp.get("mvrv_zscore"))
+    if not chart or not os.path.isfile(chart) or os.path.getsize(chart) == 0:
+        raise RuntimeError("MVRV chart generation failed: PNG file is missing or empty.")
+
+    # Send the photo first. Any Telegram/API failure stops the job before a receipt is written.
+    photo_response = send_photo(
+        chart, "📊 <b>BTC — Preço × MVRV Z-Score</b>"
+    )
+    photo_message = (photo_response or {}).get("result", {})
+    photo_message_id = photo_message.get("message_id")
+    if not photo_message_id:
+        raise RuntimeError("Telegram did not return a valid photo message_id.")
+
+    text_response = send(message)
+    text_message = (text_response or {}).get("result", {})
+    text_message_id = text_message.get("message_id")
+    if not text_message_id:
+        raise RuntimeError("Telegram did not return a valid text message_id.")
+
+    with open(chart, "rb") as image_file:
+        chart_sha256 = hashlib.sha256(image_file.read()).hexdigest()
+    chart_bytes = os.path.getsize(chart)
+
+    receipt = {
+        "report": "btc-intelligence",
+        "status": "DELIVERED",
+        "text_sent": True,
+        "text_message_id": text_message_id,
+        "photo_sent": True,
+        "photo_message_id": photo_message_id,
+        "chart_file": os.path.basename(chart),
+        "chart_bytes": chart_bytes,
+        "chart_sha256": chart_sha256,
+        "mvrv_zscore": vp.get("mvrv_zscore"),
+        "mvrv_observed_at": vp.get("mvrv_date"),
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "run_id": os.getenv("GITHUB_RUN_ID"),
+        "repository": os.getenv("GITHUB_REPOSITORY"),
+    }
+    os.makedirs("delivery", exist_ok=True)
+    receipt_path = os.path.join("delivery", "receipt.json")
+    with open(receipt_path, "w", encoding="utf-8") as receipt_file:
+        json.dump(receipt, receipt_file, ensure_ascii=False, indent=2)
+
+    print(
+        "TELEGRAM_DELIVERY_CONFIRMED "
+        f"text_message_id={text_message_id} "
+        f"photo_message_id={photo_message_id} "
+        f"chart_bytes={chart_bytes} chart_sha256={chart_sha256}"
+    )
+    print("Relatório textual e gráfico enviados ao Telegram; comprovante criado.")
 
 
 if __name__ == "__main__":
