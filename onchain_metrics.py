@@ -223,6 +223,15 @@ def fetch_mvrv_sopr():
     if mvrv:
         result["mvrv_zscore"] = _num(mvrv, "mvrvZ")
         result["mvrv_date"] = _date_text(mvrv)
+    # Preserve the complete historical series for the BTC/USD × MVRV chart.
+    # Keep only the fields consumed by the chart renderer.
+    result["mvrv_series"] = [
+        {"t": point.get("t"), "mvrvZ": _num(point, "mvrvZ")}
+        for point in _series(mvrv_data)
+        if isinstance(point, dict)
+        and point.get("t") is not None
+        and _num(point, "mvrvZ") is not None
+    ]
 
     sopr_data = _kote_chart("sopr", include_partial=True)
     sopr_points = [
