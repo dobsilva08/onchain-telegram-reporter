@@ -104,14 +104,16 @@ def main():
             # A failed run may have sent some messages before failing. Without a valid
             # complete receipt it is unsafe to replay the entire workflow automatically.
             valid, _ = valid_artifact(latest["id"], target["receipt"], target["report"])
-            if not valid:
-                alerts.append(
-                    f"🚨 {target['label']}: scheduled run {latest['id']} ended {latest.get('conclusion')} "
-                    "without a complete valid receipt. Possible partial delivery; automatic replay blocked "
-                    "to prevent duplicates. Inspect logs and reconcile Telegram before rerunning: "
-                    f"https://github.com/{REPO}/actions/runs/{latest['id']}"
-                )
+            if valid:
+                print(f"{target['label']}: full Telegram delivery receipt is valid; later workflow step failed.")
                 continue
+            alerts.append(
+                f"🚨 {target['label']}: scheduled run {latest['id']} ended {latest.get('conclusion')} "
+                "without a complete valid receipt. Possible partial delivery; automatic replay blocked "
+                "to prevent duplicates. Inspect logs and reconcile Telegram before rerunning: "
+                f"https://github.com/{REPO}/actions/runs/{latest['id']}"
+            )
+            continue
 
         active_dispatch = next((r for r in dispatches if r.get("status") in ("queued", "in_progress")), None)
         if active_dispatch:
