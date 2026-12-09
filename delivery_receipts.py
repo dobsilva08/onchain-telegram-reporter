@@ -27,6 +27,7 @@ def validate_receipt(receipt, report, run_id, repository):
 
     if report == "btc-intelligence":
         return all((
+            receipt.get("schema_version") == 2,
             receipt.get("text_sent") is True,
             isinstance(receipt.get("text_message_id"), int),
             receipt.get("photo_sent") is True,
