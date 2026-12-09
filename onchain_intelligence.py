@@ -255,32 +255,22 @@ def main():
     if not chart or not os.path.isfile(chart) or os.path.getsize(chart) == 0:
         raise RuntimeError("MVRV chart generation failed: PNG file is missing or empty.")
 
-    # Send the photo first. Any Telegram/API failure stops the job before a receipt is written.
-    photo_response = send_photo(
-        chart, "📊 <b>BTC — Preço × MVRV Z-Score</b>"
-    )
-    photo_message = (photo_response or {}).get("result", {})
-    photo_message_id = photo_message.get("message_id")
-    if not photo_message_id:
-        raise RuntimeError("Telegram did not return a valid photo message_id.")
-
-    text_response = send(message)
-    text_message = (text_response or {}).get("result", {})
-    text_message_id = text_message.get("message_id")
-    if not text_message_id:
-        raise RuntimeError("Telegram did not return a valid text message_id.")
-
     with open(chart, "rb") as image_file:
         chart_sha256 = hashlib.sha256(image_file.read()).hexdigest()
     chart_bytes = os.path.getsize(chart)
 
+    # Persist a receipt before sending, then update it after each confirmed API response.
+    # If a later step fails, the artifact still records any message already delivered.
+    os.makedirs("delivery", exist_ok=True)
+    receipt_path = os.path.join("delivery", "receipt.json")
     receipt = {
+        "schema_version": 2,
         "report": "btc-intelligence",
-        "status": "DELIVERED",
-        "text_sent": True,
-        "text_message_id": text_message_id,
-        "photo_sent": True,
-        "photo_message_id": photo_message_id,
+        "status": "PENDING",
+        "text_sent": False,
+        "text_message_id": None,
+        "photo_sent": False,
+        "photo_message_id": None,
         "chart_file": os.path.basename(chart),
         "chart_bytes": chart_bytes,
         "chart_sha256": chart_sha256,
@@ -290,10 +280,41 @@ def main():
         "run_id": os.getenv("GITHUB_RUN_ID"),
         "repository": os.getenv("GITHUB_REPOSITORY"),
     }
-    os.makedirs("delivery", exist_ok=True)
-    receipt_path = os.path.join("delivery", "receipt.json")
-    with open(receipt_path, "w", encoding="utf-8") as receipt_file:
-        json.dump(receipt, receipt_file, ensure_ascii=False, indent=2)
+
+    def persist_receipt():
+        receipt["timestamp_utc"] = datetime.now(timezone.utc).isoformat()
+        temporary_path = receipt_path + ".tmp"
+        with open(temporary_path, "w", encoding="utf-8") as receipt_file:
+            json.dump(receipt, receipt_file, ensure_ascii=False, indent=2)
+        os.replace(temporary_path, receipt_path)
+
+    persist_receipt()
+
+    # Photo first: persist its Telegram message_id before attempting the text message.
+    photo_response = send_photo(chart, "📊 <b>BTC — Preço × MVRV Z-Score</b>")
+    photo_message = (photo_response or {}).get("result", {})
+    photo_message_id = photo_message.get("message_id")
+    if not isinstance(photo_message_id, int):
+        receipt["status"] = "PARTIAL"
+        receipt["photo_delivery_state"] = "UNKNOWN"
+        persist_receipt()
+        raise RuntimeError("Telegram did not return a valid photo message_id.")
+    receipt["photo_sent"] = True
+    receipt["photo_message_id"] = photo_message_id
+    persist_receipt()
+
+    text_response = send(message)
+    text_message = (text_response or {}).get("result", {})
+    text_message_id = text_message.get("message_id")
+    if not isinstance(text_message_id, int):
+        receipt["status"] = "PARTIAL"
+        receipt["text_delivery_state"] = "UNKNOWN"
+        persist_receipt()
+        raise RuntimeError("Telegram did not return a valid text message_id.")
+    receipt["text_sent"] = True
+    receipt["text_message_id"] = text_message_id
+    receipt["status"] = "DELIVERED"
+    persist_receipt()
 
     print(
         "TELEGRAM_DELIVERY_CONFIRMED "
