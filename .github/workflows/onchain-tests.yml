@@ -5,18 +5,30 @@ on:
     branches: [main]
     paths:
       - "onchain_metrics.py"
-      - "report_unified.py"
-      - "collector_unified.py"
+      - "onchain_intelligence.py"
+      - "telegram_sender.py"
+      - "run_all.py"
+      - "delivery_receipts.py"
+      - "scripts/**"
       - "tests/**"
       - ".github/workflows/onchain-tests.yml"
+      - ".github/workflows/run-onchain.yml"
+      - ".github/workflows/onchain-intelligence.yml"
+      - ".github/workflows/onchain-delivery-watchdog.yml"
   pull_request:
     branches: [main]
     paths:
       - "onchain_metrics.py"
-      - "report_unified.py"
-      - "collector_unified.py"
+      - "onchain_intelligence.py"
+      - "telegram_sender.py"
+      - "run_all.py"
+      - "delivery_receipts.py"
+      - "scripts/**"
       - "tests/**"
       - ".github/workflows/onchain-tests.yml"
+      - ".github/workflows/run-onchain.yml"
+      - ".github/workflows/onchain-intelligence.yml"
+      - ".github/workflows/onchain-delivery-watchdog.yml"
   workflow_dispatch:
 
 permissions:
@@ -25,7 +37,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +45,7 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
-      - name: Compile Python files
-        run: python -m compileall -q onchain_metrics.py collector_unified.py report_unified.py
+      - name: Compile all application and watchdog modules
+        run: python -m compileall -q onchain_metrics.py onchain_intelligence.py telegram_sender.py run_all.py delivery_receipts.py scripts
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
