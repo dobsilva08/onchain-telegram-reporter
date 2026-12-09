@@ -86,5 +86,13 @@
     "sopr7": 0.9615784585662893,
     "stablecoins": null,
     "stable_change": null
+  },
+  {
+    "date": "2026-12-09",
+    "mvrv": -0.138,
+    "sopr": 0.9283973906083467,
+    "sopr7": 0.9514030761539527,
+    "stablecoins": null,
+    "stable_change": null
   }
 ]
