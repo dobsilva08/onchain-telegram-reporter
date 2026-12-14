@@ -1,41 +1,41 @@
 {
   "date": "14/12/2026",
-  "time": "01:18 UTC",
+  "time": "01:22 UTC",
   "market": {
     "BTC": {
-      "price": 47544,
-      "change_24h": -0.43421,
+      "price": 47600,
+      "change_24h": -0.28058,
       "change_7d": 2.7689,
-      "volume_24h": 17279491026,
-      "market_cap": 956799004446,
+      "volume_24h": 17367760122,
+      "market_cap": 957795025746,
       "market_cap_rank": 1,
       "ath": 126080,
-      "ath_change_pct": -62.29038
+      "ath_change_pct": -62.24593
     },
     "ETH": {
-      "price": 1470.6,
-      "change_24h": 0.4623,
+      "price": 1473.8,
+      "change_24h": 0.70003,
       "change_7d": 3.0986,
-      "volume_24h": 7429172675,
-      "market_cap": 179853557154,
+      "volume_24h": 7471246504,
+      "market_cap": 180170642042,
       "market_cap_rank": 2,
       "ath": 4946.05,
-      "ath_change_pct": -70.26719
+      "ath_change_pct": -70.20256
     },
     "SOL": {
-      "price": 57.52,
-      "change_24h": 0.24101,
+      "price": 57.57,
+      "change_24h": 0.38434,
       "change_7d": -5.8871,
-      "volume_24h": 1672477403,
-      "market_cap": 34183190893,
+      "volume_24h": 1677721064,
+      "market_cap": 34215855872,
       "market_cap_rank": 7,
       "ath": 293.31,
-      "ath_change_pct": -80.39089
+      "ath_change_pct": -80.37081
     }
   },
   "dominance": {
-    "BTC": 55.11,
-    "ETH": 10.36,
+    "BTC": 55.12,
+    "ETH": 10.37,
     "SOL": 1.97
   },
   "btc_onchain": {
@@ -50,21 +50,21 @@
   },
   "network_metrics": {
     "ETH": {
-      "gas_price_gwei": 0.0777,
-      "simple_transfer_fee_usd": 0.002399,
+      "gas_price_gwei": 0.0688,
+      "simple_transfer_fee_usd": 0.002129,
       "burn_rate_eth": null,
-      "observed_at": "2026-12-14T01:18:30.561846+00:00",
-      "attempted_at": "2026-12-14T01:18:30.437866+00:00",
+      "observed_at": "2026-12-14T01:22:22.513070+00:00",
+      "attempted_at": "2026-12-14T01:22:22.412695+00:00",
       "source": "Ethereum JSON-RPC (eth_gasPrice)",
       "error": null
     },
     "SOL": {
-      "tps": 1563.84,
+      "tps": 1475.08,
       "transactions_24h": null,
       "avg_fee_sol": null,
       "priority_fee_micro_lamports_per_cu": 0.0,
-      "observed_at": "2026-12-14T01:18:30.782324+00:00",
-      "attempted_at": "2026-12-14T01:18:30.561861+00:00",
+      "observed_at": "2026-12-14T01:22:22.831935+00:00",
+      "attempted_at": "2026-12-14T01:22:22.513084+00:00",
       "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
       "error": null
     }
@@ -73,46 +73,46 @@
     "ETH": {
       "status": "OK",
       "source": "Ethereum JSON-RPC (eth_gasPrice)",
-      "observed_at": "2026-12-14T01:18:30.561846+00:00",
-      "attempted_at": "2026-12-14T01:18:30.437866+00:00",
+      "observed_at": "2026-12-14T01:22:22.513070+00:00",
+      "attempted_at": "2026-12-14T01:22:22.412695+00:00",
       "error": null,
       "metrics": {
         "gas_price_gwei": {
           "status": "OK",
-          "value": 0.0777,
+          "value": 0.0688,
           "unit": "Gwei",
           "source": "Ethereum JSON-RPC (eth_gasPrice)",
-          "observed_at": "2026-12-14T01:18:30.561846+00:00"
+          "observed_at": "2026-12-14T01:22:22.513070+00:00"
         },
         "simple_transfer_fee_usd": {
           "status": "OK",
-          "value": 0.002399,
+          "value": 0.002129,
           "unit": "USD (21k gas)",
           "source": "Ethereum JSON-RPC (eth_gasPrice)",
-          "observed_at": "2026-12-14T01:18:30.561846+00:00"
+          "observed_at": "2026-12-14T01:22:22.513070+00:00"
         }
       }
     },
     "SOL": {
       "status": "OK",
       "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
-      "observed_at": "2026-12-14T01:18:30.782324+00:00",
-      "attempted_at": "2026-12-14T01:18:30.561861+00:00",
+      "observed_at": "2026-12-14T01:22:22.831935+00:00",
+      "attempted_at": "2026-12-14T01:22:22.513084+00:00",
       "error": null,
       "metrics": {
         "tps": {
           "status": "OK",
-          "value": 1563.84,
+          "value": 1475.08,
           "unit": "transactions/second",
           "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
-          "observed_at": "2026-12-14T01:18:30.782324+00:00"
+          "observed_at": "2026-12-14T01:22:22.831935+00:00"
         },
         "priority_fee_micro_lamports_per_cu": {
           "status": "OK",
           "value": 0.0,
           "unit": "µ-lamports/CU",
           "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
-          "observed_at": "2026-12-14T01:18:30.782324+00:00"
+          "observed_at": "2026-12-14T01:22:22.831935+00:00"
         }
       }
     }
