@@ -3,8 +3,18 @@
 import io
 import json
 import os
+import sys
 import zipfile
+from pathlib import Path
 from datetime import datetime, timezone, timedelta
+
+# This file is executed as `python scripts/delivery_watchdog.py`, which puts
+# the scripts/ directory (not the repository root) first on sys.path.
+# Add the repository root so the shared top-level delivery_receipts module
+# is importable on a clean GitHub Actions runner.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 import requests
 from delivery_receipts import validate_receipt
