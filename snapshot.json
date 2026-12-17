@@ -1,70 +1,70 @@
 {
-  "date": "16/12/2026",
-  "time": "19:24 UTC",
+  "date": "17/12/2026",
+  "time": "10:47 UTC",
   "market": {
     "BTC": {
-      "price": 43523,
-      "change_24h": -4.60213,
-      "change_7d": -14.7766,
-      "volume_24h": 32589968537,
-      "market_cap": 875876933880,
+      "price": 45432,
+      "change_24h": 4.1647,
+      "change_7d": -5.6018,
+      "volume_24h": 33409082011,
+      "market_cap": 914211702697,
       "market_cap_rank": 1,
       "ath": 126080,
-      "ath_change_pct": -65.4797
+      "ath_change_pct": -63.96586
     },
     "ETH": {
-      "price": 1342.92,
-      "change_24h": -4.84969,
-      "change_7d": -10.9939,
-      "volume_24h": 9744541013,
-      "market_cap": 164250083519,
-      "market_cap_rank": 3,
+      "price": 1420.57,
+      "change_24h": 4.21226,
+      "change_7d": -3.2159,
+      "volume_24h": 11351046288,
+      "market_cap": 173722689690,
+      "market_cap_rank": 2,
       "ath": 4946.05,
-      "ath_change_pct": -72.84868
+      "ath_change_pct": -71.27874
     },
     "SOL": {
-      "price": 53.78,
-      "change_24h": -4.36038,
-      "change_7d": -12.8698,
-      "volume_24h": 2137631970,
-      "market_cap": 32029711398,
+      "price": 56.85,
+      "change_24h": 3.18952,
+      "change_7d": -5.5118,
+      "volume_24h": 2158437846,
+      "market_cap": 33845042276,
       "market_cap_rank": 7,
       "ath": 293.31,
-      "ath_change_pct": -81.66539
+      "ath_change_pct": -80.61742
     }
   },
   "dominance": {
-    "BTC": 53.06,
-    "ETH": 9.96,
-    "SOL": 1.94
+    "BTC": 53.44,
+    "ETH": 10.16,
+    "SOL": 1.98
   },
   "btc_onchain": {
-    "hashrate_eh": 970.36,
+    "hashrate_eh": 982.24,
     "difficulty": 134676186573113.9,
     "mempool_count": null,
     "mempool_size_mb": null,
-    "fee_fast": 5,
-    "fee_medium": 5,
-    "fee_slow": 4,
-    "block_height": 980448
+    "fee_fast": 4,
+    "fee_medium": 3,
+    "fee_slow": 1,
+    "block_height": 980537
   },
   "network_metrics": {
     "ETH": {
-      "gas_price_gwei": 0.2679,
-      "simple_transfer_fee_usd": 0.007556,
+      "gas_price_gwei": 0.2178,
+      "simple_transfer_fee_usd": 0.006497,
       "burn_rate_eth": null,
-      "observed_at": "2026-12-16T19:24:54.452053+00:00",
-      "attempted_at": "2026-12-16T19:24:54.392408+00:00",
+      "observed_at": "2026-12-17T10:47:04.464933+00:00",
+      "attempted_at": "2026-12-17T10:47:04.385678+00:00",
       "source": "Ethereum JSON-RPC (eth_gasPrice)",
       "error": null
     },
     "SOL": {
-      "tps": 2206.79,
+      "tps": 1662.07,
       "transactions_24h": null,
       "avg_fee_sol": null,
       "priority_fee_micro_lamports_per_cu": 0.0,
-      "observed_at": "2026-12-16T19:24:54.635677+00:00",
-      "attempted_at": "2026-12-16T19:24:54.452062+00:00",
+      "observed_at": "2026-12-17T10:47:04.674420+00:00",
+      "attempted_at": "2026-12-17T10:47:04.464944+00:00",
       "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
       "error": null
     }
@@ -73,94 +73,94 @@
     "ETH": {
       "status": "OK",
       "source": "Ethereum JSON-RPC (eth_gasPrice)",
-      "observed_at": "2026-12-16T19:24:54.452053+00:00",
-      "attempted_at": "2026-12-16T19:24:54.392408+00:00",
+      "observed_at": "2026-12-17T10:47:04.464933+00:00",
+      "attempted_at": "2026-12-17T10:47:04.385678+00:00",
       "error": null,
       "metrics": {
         "gas_price_gwei": {
           "status": "OK",
-          "value": 0.2679,
+          "value": 0.2178,
           "unit": "Gwei",
           "source": "Ethereum JSON-RPC (eth_gasPrice)",
-          "observed_at": "2026-12-16T19:24:54.452053+00:00"
+          "observed_at": "2026-12-17T10:47:04.464933+00:00"
         },
         "simple_transfer_fee_usd": {
           "status": "OK",
-          "value": 0.007556,
+          "value": 0.006497,
           "unit": "USD (21k gas)",
           "source": "Ethereum JSON-RPC (eth_gasPrice)",
-          "observed_at": "2026-12-16T19:24:54.452053+00:00"
+          "observed_at": "2026-12-17T10:47:04.464933+00:00"
         }
       }
     },
     "SOL": {
       "status": "OK",
       "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
-      "observed_at": "2026-12-16T19:24:54.635677+00:00",
-      "attempted_at": "2026-12-16T19:24:54.452062+00:00",
+      "observed_at": "2026-12-17T10:47:04.674420+00:00",
+      "attempted_at": "2026-12-17T10:47:04.464944+00:00",
       "error": null,
       "metrics": {
         "tps": {
           "status": "OK",
-          "value": 2206.79,
+          "value": 1662.07,
           "unit": "transactions/second",
           "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
-          "observed_at": "2026-12-16T19:24:54.635677+00:00"
+          "observed_at": "2026-12-17T10:47:04.674420+00:00"
         },
         "priority_fee_micro_lamports_per_cu": {
           "status": "OK",
           "value": 0.0,
           "unit": "µ-lamports/CU",
           "source": "Solana JSON-RPC (getRecentPerformanceSamples / getRecentPrioritizationFees)",
-          "observed_at": "2026-12-16T19:24:54.635677+00:00"
+          "observed_at": "2026-12-17T10:47:04.674420+00:00"
         }
       }
     }
   },
   "fear_greed": {
-    "value": 6,
+    "value": 8,
     "classification": "Extreme Fear"
   },
   "new_metrics": {
     "exchange_flows": {
-      "inflow_btc": 55121.23238408998,
-      "outflow_btc": 107365.03556510998,
-      "netflow_btc": -52243.803181020005,
-      "inflow_ma7_btc": 37577.19821472714,
-      "reserve_btc": 2621592.0,
-      "reserve_change_7d_btc": -323500.0,
-      "observed_at": "2026-12-16",
-      "reserve_observed_at": "2026-12-15",
+      "inflow_btc": 61882.74574108001,
+      "outflow_btc": 91935.77891838993,
+      "netflow_btc": -30053.033177309917,
+      "inflow_ma7_btc": 40991.225868350004,
+      "reserve_btc": 2582410.0,
+      "reserve_change_7d_btc": -341880.0,
+      "observed_at": "2026-12-17",
+      "reserve_observed_at": "2026-12-16",
       "source": "Kote Charts",
       "partial": true
     },
     "whale_activity": {
-      "tx_count_100_btc": 2438.0,
-      "tx_volume_100_btc": 595570.3814342202,
-      "exchange_deposit_100_btc": 42661.27150561002,
-      "exchange_whale_ratio": 0.3139203229,
-      "top10_inflow_btc": 17387.840064581607,
-      "total_inflow_btc": 55389.341804794494,
-      "observed_at": "2026-12-16",
+      "tx_count_100_btc": 2456.0,
+      "tx_volume_100_btc": 631935.5724386204,
+      "exchange_deposit_100_btc": 47170.872840299984,
+      "exchange_whale_ratio": 0.446231999653,
+      "top10_inflow_btc": 24545.81479017408,
+      "total_inflow_btc": 55006.84578708443,
+      "observed_at": "2026-12-17",
       "source": "Kote Charts",
-      "deposit_observed_at": "2026-12-16",
-      "ratio_observed_at": "2026-12-16"
+      "deposit_observed_at": "2026-12-17",
+      "ratio_observed_at": "2026-12-17"
     },
     "miner_activity": {
-      "inflow_btc": 295.5862233800002,
-      "outflow_btc": 498.01773390999983,
-      "netflow_btc": -202.43151052999963,
-      "reserve_btc": 1748756.43686189,
-      "observed_at": "2026-12-16",
+      "inflow_btc": 318.6675351399998,
+      "outflow_btc": 300.4872093499999,
+      "netflow_btc": 18.180325789999927,
+      "reserve_btc": 1748819.92667338,
+      "observed_at": "2026-12-17",
       "source": "Kote Charts",
       "partial": true
     },
     "valuation_profitability": {
-      "mvrv_zscore": -0.212,
-      "sopr": 0.8793144234608765,
-      "sopr_7d": 0.9451554461740782,
-      "mvrv_date": "2026-12-15",
-      "sopr_date": "2026-12-16",
+      "mvrv_zscore": -0.208,
+      "sopr": 0.8489954562819174,
+      "sopr_7d": 0.9245072012031841,
+      "mvrv_date": "2026-12-16",
+      "sopr_date": "2026-12-17",
       "source": "Kote Charts",
       "available": true,
       "mvrv_series": [
@@ -24023,6 +24023,10 @@
         {
           "t": "2026-12-15",
           "mvrvZ": -0.212
+        },
+        {
+          "t": "2026-12-16",
+          "mvrvZ": -0.208
         }
       ]
     },
